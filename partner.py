@@ -27,6 +27,21 @@ def choose(value, detected):
     return [h for h in HOSTS if h in names]
 
 
+def choose_health(args):
+    if args.engineering_health is not None:
+        return args.engineering_health
+    if args.yes or args.dry_run:
+        return False
+    print('\nOptional skills (run only when requested):')
+    while True:
+        answer = input('Include engineering health assessment (including UI/UX)? [Y/n] ').strip().lower()
+        if answer in ('', 'y', 'yes'):
+            return True
+        if answer in ('n', 'no'):
+            return False
+        print('Enter y or n, or press Enter to include the skill.')
+
+
 def plan(hosts, engineering_health=False):
     # Pi uses AGENTS.md. Only Claude Code needs the extra import file.
     groups = ['core', *hosts]
@@ -80,8 +95,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', nargs='?', help='new or empty folder; parent must exist')
     parser.add_argument('--agents', help='detected, all, core, or comma-separated pi,claude,opencode,codex')
-    parser.add_argument('--engineering-health', action='store_true',
-                        help='include the optional manual engineering and UI/UX review skill')
+    health = parser.add_mutually_exclusive_group()
+    health.add_argument('--engineering-health', action='store_true', default=None,
+                        help='include the manual engineering and UI/UX review skill (default at the prompt)')
+    health.add_argument('--no-engineering-health', action='store_false', dest='engineering_health',
+                        help='omit the skill (default with --yes or --dry-run)')
     parser.add_argument('--dry-run', action='store_true', help='preview only')
     parser.add_argument('--yes', action='store_true', help='skip confirmation; requires folder and --agents')
     args = parser.parse_args()
@@ -108,9 +126,11 @@ def main():
     else:
         value = args.agents
     hosts = choose(value, detected)
-    files = plan(hosts, args.engineering_health)
+    include_health = choose_health(args)
+    files = plan(hosts, include_health)
     print('\nTarget:', ascii(str(dest.resolve())))
     print('Selected:', ', '.join(HOSTS[h] for h in hosts) or 'shared roles only')
+    print('Engineering health:', 'included (manual)' if include_health else 'not included')
     for path in sorted(files):
         print('  +', path)
     if args.dry_run:
@@ -126,7 +146,7 @@ def main():
         print('Available on PATH at setup:', ', '.join(h for h in hosts if h in detected) or 'none selected')
     if 'pi' in hosts:
         print('Stock Pi does not spawn subagents from role files.')
-    if args.engineering_health:
+    if include_health:
         print('Manual review: ask to use .agents/skills/engineering-health/SKILL.md')
 
 

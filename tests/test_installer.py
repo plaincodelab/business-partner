@@ -99,19 +99,38 @@ class InstallerTests(unittest.TestCase):
         self.fake_cli('codex')
         self.fake_cli('pi')
         (self.bin / 'claude').touch()  # Not executable.
-        text = self.cli(answers='new workspace\n\ny\n')
+        text = self.cli(answers='new workspace\n\n\ny\n')
         self.assertIn('pi, codex', text)
+        self.assertIn('Engineering health: included (manual)', text)
         self.assertFalse((self.base / 'called').exists())
-        self.verify_install(self.target, ('pi', 'codex'))
+        self.verify_install(self.target, ('pi', 'codex'), health=True)
 
     def test_override_detected(self):
         self.fake_cli('claude')
-        self.cli(self.target, answers='opencode, PI,pi\nyes\n')
+        self.cli(self.target, answers='opencode, PI,pi\nn\nyes\n')
         self.verify_install(self.target, ('opencode', 'pi'))
 
     def test_no_cli_default(self):
-        self.cli(self.target, answers='\ny\n')
-        self.verify_install(self.target, ())
+        self.cli(self.target, answers='\n\ny\n')
+        self.verify_install(self.target, (), health=True)
+
+    def test_interactive_health_choice(self):
+        for choice, include in [('yes', True), ('N', False), ('invalid\nno', False)]:
+            with self.subTest(choice=choice):
+                target = self.base / choice.splitlines()[0]
+                text = self.cli(target, '--agents', 'all', answers=choice + '\ny\n')
+                self.assertIn('[Y/n]', text)
+                self.verify_install(target, HOSTS, health=include)
+
+    def test_explicit_choices_skip_question(self):
+        for flag, include in [('--engineering-health', True), ('--no-engineering-health', False)]:
+            target = self.base / ('with' if include else 'without')
+            text = self.cli(target, '--agents', 'all', flag, answers='y\n')
+            self.assertNotIn('[Y/n]', text)
+            self.verify_install(target, HOSTS, health=include)
+        self.cli(self.target, '--agents', 'pi', '--engineering-health',
+                 '--no-engineering-health', '--yes', success=False)
+        self.assertFalse(self.target.exists())
 
     def test_empty_directory_and_all(self):
         self.target.mkdir()
@@ -123,7 +142,10 @@ class InstallerTests(unittest.TestCase):
         text = self.cli(self.target, '--agents', 'detected', '--dry-run')
         self.assertIn('.claude/agents/kit-reviewer.md', text)
         self.assertFalse(self.target.exists())
-        self.cli(self.target, '--agents', 'all', answers='\n')
+        self.assertNotIn('skills/engineering-health', text)
+        self.cli(self.target, '--agents', 'all', answers='\n\n')
+        self.assertFalse(self.target.exists())
+        self.cli(self.target, '--agents', 'all', answers='y\n', success=False)  # EOF at final consent
         self.assertFalse(self.target.exists())
         self.cli(self.target, '--agents', 'pi', success=False)  # EOF
         self.assertFalse(self.target.exists())

@@ -14,15 +14,15 @@ setup=$(mktemp) && curl -fsSL https://raw.githubusercontent.com/plaincodelab/bus
 python3 -I "$setup"
 ```
 
-Choose a new or empty project folder, select the hosts, then confirm the preview. The installer **detects executable names on PATH**, not login status, feature support, shell aliases or IDE integrations. Press Enter to select the detected hosts. You can instead enter `pi,claude`, `all`, or `core` for shared roles only. No detected CLI? You can still prepare a workspace.
+Choose a new or empty project folder, select the hosts, choose whether to include the [engineering health skill](#optional-engineering-health-review), then confirm the preview with `y`. Press Enter at the skill prompt to include it or `n` to skip. Installing it does not run a review. The installer **detects executable names on PATH**, not login status, feature support, shell aliases or IDE integrations. Press Enter to select the detected hosts. You can instead enter `pi,claude`, `all`, or `core` for shared roles only. No detected CLI? You can still prepare a workspace.
 
 The installer works offline once downloaded. It doesn't install or run agents, change global settings, create a Git repository, fetch templates or require administrator access. It refuses an existing nonempty folder (except a real `.git` directory) and never overwrites files. Use a trusted, private destination without concurrent writers. Writes are not transactional; inspect partial files if interrupted. This is a starter, not an upgrade or merge tool.
 
 For explicit selections, using the same downloaded file:
 
 ```sh
-python3 -I "$setup" ./my-business --agents detected --dry-run
-python3 -I "$setup" ./my-business --agents pi,claude --yes
+python3 -I "$setup" ./my-business --agents detected --engineering-health --dry-run
+python3 -I "$setup" ./my-business --agents detected --engineering-health --yes
 ```
 
 `--yes` requires both a folder and `--agents`. `--dry-run` never writes the workspace. To use a checkout instead of downloading a single file, run `python3 -I partner.py` from the checkout and choose a different, empty directory.
@@ -59,7 +59,7 @@ Native definitions use `kit-investigator`, `kit-engineer` and `kit-reviewer`. Ho
 
 ## Optional engineering health review
 
-Add `--engineering-health` when setting up a **new** workspace. Otherwise the installer adds no skills. To preview, run `python3 -I partner.py ./my-business --agents all --engineering-health --dry-run` from this checkout; remove `--dry-run` to proceed after confirmation.
+Interactive setup offers this skill by default. To skip the question, use `--engineering-health` to include it or `--no-engineering-health` to omit it. For compatibility, `--yes` and `--dry-run` skip the skill question and omit the skill unless you specify `--engineering-health`. Use the same selection flags for preview and installation.
 
 [Engineering health](kit/.agents/skills/engineering-health/SKILL.md) is a manual, read-only assessment of accumulated risk, not a feature review, scheduler or automatic repair. Use normal tests and change review for routine edits. Choose a focused review before a hard-to-reverse decision or when incidents, rework or user friction recur. Use adaptive after a stretch of development, and comprehensive at major milestones such as the first production launch. Skip a repeat review if little has changed.
 

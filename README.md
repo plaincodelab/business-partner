@@ -1,10 +1,12 @@
 # Business Partner
 
-Bring a business objective to a new or existing project. No prepared backlog required. Your primary agent acts as the Director: it investigates the problem, recommends where to invest, and can do the work itself. A process change, buying an existing solution, or stopping can be better than writing software.
+Bring a business objective to a new or existing project. No prepared backlog required. Your primary agent takes on the Director's responsibilities: it investigates the problem, recommends where to invest, and can do the work itself. A process change, buying an existing solution, or stopping can be better than writing software.
+
+**[Existing project? Start with your agent](#existing-projects).** It can compare the kit with the rules and tools your team already uses before proposing changes.
 
 ## Quick start
 
-On macOS or Linux with **Bash or Zsh**, `curl` and Python 3.9+, run:
+For a new project on macOS or Linux with **Bash or Zsh**, `curl` and Python 3.9+, run:
 
 ```bash
 python3 -I <(curl -fsSL https://raw.githubusercontent.com/plaincodelab/business-partner/main/partner.py)
@@ -26,6 +28,24 @@ python3 -I partner.py ./my-business --agents detected --engineering-health --yes
 `--yes` requires both a folder and `--agents`. `--dry-run` never writes the workspace. If running from a checkout of this kit, choose the actual project as the target, not the kit itself.
 
 ## Existing projects
+
+### Recommended: ask your agent to integrate
+
+Open the existing project in your usual agent. Review the [integration guide](INTEGRATE.md), then give the agent this prompt:
+
+> Integrate Business Partner into this project. You may read https://github.com/plaincodelab/business-partner and its public files via GitHub's API and raw content hosts. Resolve `main` once to a commit and use `INTEGRATE.md` and the kit from that same commit. Check for subtle conflicts with our instructions, roles, permissions, skills and workflows. Preserve what works. Show me the smallest safe change and wait for approval before editing. Don't run project code, change global settings or publish anything.
+
+**Offline:** keep any local copy outside the target's entire repository or working tree (including the enclosing monorepo) and outside host discovery paths. Use a trusted snapshot with a known revision, then ask:
+
+> Use the local Business Partner snapshot at `<path>` (revision `<commit>`) and its `INTEGRATE.md` to propose the smallest safe integration. Check for conflicts. No web access, project execution or edits. Wait for approval.
+
+Name any additional hosts you use, and say if you want the optional engineering health skill. Check the proposed revision against the guide you reviewed and approve only the changes you want. The agent should verify them and tell you what still needs a fresh-session check.
+
+For example, if you already have a project lead and a restricted reviewer, the right change may be two paragraphs in the lead's instructions and **no new agents**. Even creating a new file can hide an existing rule. For later upgrades, ask the agent to compare the previous kit revision, your local changes and the new revision. Don't replace the local configuration wholesale.
+
+### Alternative: use the installer
+
+Use this for predictable file additions or to install only the skill. It checks paths and contents, not whether two sets of instructions are compatible. **Don't run the role installer over an agent-led integration**, even to add another host. Ask the agent to extend the existing setup so you don't introduce a second lead or duplicate roles. Before using skill-only, check that the capability and commands haven't already been adopted under other names.
 
 Select the actual project root, not a parent shared by multiple projects or a user configuration folder. Setup refuses your home directory and its ancestors, as well as paths inside `.git`, `.config`, `.agents`, `.claude`, `.codex`, `.opencode` or `.pi`. If the folder contains more than an optional `.git` directory, setup offers **Integrate Business Partner**, **Install engineering health only**, **Preview integration**, or **Cancel** (default). The installer inspects relevant paths, not your business data or Git history. It doesn't run project code.
 
@@ -61,7 +81,7 @@ The Director should investigate what it can, surface uncertainties that affect t
 | [Engineer](kit/.agents/agents/engineer.md) | Deliver technical outcomes including architecture, infrastructure, tests and recovery. |
 | [Reviewer](kit/.agents/agents/reviewer.md) | Independently challenge a decision, experiment or implementation. |
 
-[AGENTS.md](kit/AGENTS.md) routes each session to its role. All role installations include the four Markdown roles. The Director works directly unless handing off adds value. Separate delegates are optional, not mandatory stages.
+[AGENTS.md](kit/AGENTS.md) routes each session to its role. The installer includes all four Markdown roles unless you select skill-only. An agent-led integration can map those responsibilities onto existing roles instead. The Director works directly unless handing off adds value. Separate delegates are optional, not mandatory stages.
 
 | Selection | Additional project files | Notes |
 | --- | --- | --- |
@@ -70,7 +90,7 @@ The Director should investigate what it can, surface uncertainties that affect t
 | `opencode` | `.opencode/agents/` | Look for the named agents in the `@` menu. |
 | `codex` | `.codex/agents/` | Requires a version with project custom agents enabled. |
 
-Native definitions use `kit-investigator`, `kit-engineer` and `kit-reviewer`. Host support, trust settings and effective permissions vary. Routing is by instruction, not enforcement. Check actual file reads and available tools before relying on delegation. If your primary session skips the instructions, ask it to read `AGENTS.md`, `.agents/business-partner.md` if installed, and `.agents/agents/director.md`.
+Native definitions use `kit-investigator`, `kit-engineer` and `kit-reviewer`. Host support, trust settings and effective permissions vary. Routing is by instruction, not enforcement. Check actual file reads and available tools before relying on delegation. For installer-created roles, if your primary session skips the instructions, ask it to read `AGENTS.md` if present, `.agents/business-partner.md` if installed, and `.agents/agents/director.md`.
 
 **Review the files before trusting a project.** Prompts cannot enforce permissions. The Engineer may have a shell. The Investigator may have web tools; authorize research boundaries explicitly. A read-only filesystem is not a network sandbox. Keep private customer information and credentials out of external queries and source control.
 
@@ -96,7 +116,7 @@ The [system guide](kit/.agents/skills/engineering-health/references/system.md) c
 
 Expect prioritized findings with evidence, business impact, proportional corrections, prevention, detection and a way to verify improvement. A recommendation to leave things alone is valid. For a later comparison, retain the report and revision yourself or explicitly request that the Director save them separately.
 
-**Existing workspace:** use [skill-only installation](#existing-projects) to add the review without changing the project's roles or routing.
+**Existing workspace:** ask your agent to integrate only the skill, or use [skill-only installation](#alternative-use-the-installer) if you've already checked for conflicts. Neither requires adopting the roles.
 
 ## Maintenance
 

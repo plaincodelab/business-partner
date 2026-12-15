@@ -2,7 +2,7 @@
 
 Bring a business objective to a new or existing project. No prepared backlog required. Your primary agent takes on the Director's responsibilities: it investigates the problem, recommends where to invest, and can do the work itself. A process change, buying an existing solution, or stopping can be better than writing software.
 
-**[Existing project? Start with your agent](#existing-projects).** It can compare the kit with the rules and tools your team already uses before proposing changes.
+**New project:** use the installer. **[Existing project](#existing-projects):** ask your agent to integrate, upgrade or add a host. Once installed, the configuration belongs to your project.
 
 ## Quick start
 
@@ -14,7 +14,7 @@ python3 -I <(curl -fsSL https://raw.githubusercontent.com/plaincodelab/business-
 
 This runs the [installer](partner.py) directly from `main` while keeping the terminal available for prompts. Use it only if you trust the source. A failed download may not make Python exit with an error. For a reproducible install, download `partner.py` from a specific commit, inspect it and run `python3 -I partner.py`.
 
-Choose a project folder. For an [existing project](#existing-projects), choose how to integrate first. Select the hosts, choose whether to include the [engineering health skill](#optional-engineering-health-review), then confirm the preview with `y`. Press Enter at the skill prompt to include it or `n` to skip. Installing it does not run a review. The installer **detects executable names on PATH**, not login status, feature support, shell aliases or IDE integrations. Press Enter to select the detected hosts. You can instead enter `pi,claude`, `all`, or `core` for shared roles only. No detected CLI? You can still prepare a workspace.
+Choose a new or empty project root (a real `.git` directory is fine). Don't select an empty subfolder inside an existing project. Select the hosts, choose whether to include the [engineering health skill](#optional-engineering-health-review), then confirm the preview with `y`. Press Enter at the skill prompt to include it or `n` to skip. Installing it does not run a review. The installer **detects executable names on PATH**, not login status, feature support, shell aliases or IDE integrations. Press Enter to select the detected hosts. You can instead enter `pi,claude`, `all`, or `core` for shared roles only. No detected CLI? You can still prepare a workspace.
 
 The installer works offline once downloaded. It doesn't install or run agents, change global settings, create a Git repository, fetch templates or require administrator access. It creates files only, never overwriting or merging existing ones. Use a trusted, private destination without concurrent writers. Writes are not transactional; inspect partial files if interrupted.
 
@@ -29,7 +29,7 @@ python3 -I partner.py ./my-business --agents detected --engineering-health --yes
 
 ## Existing projects
 
-### Recommended: ask your agent to integrate
+### Ask your agent to integrate or maintain the project
 
 Open the existing project in your usual agent. Review the [integration guide](INTEGRATE.md), then give the agent this prompt:
 
@@ -41,26 +41,26 @@ Open the existing project in your usual agent. Review the [integration guide](IN
 
 Name any additional hosts you use, and say if you want the optional engineering health skill. Check the proposed revision against the guide you reviewed and approve only the changes you want. The agent should verify them and tell you what still needs a fresh-session check.
 
-For example, if you already have a project lead and a restricted reviewer, the right change may be two paragraphs in the lead's instructions and **no new agents**. Even creating a new file can hide an existing rule. For later upgrades, ask the agent to compare the previous kit revision, your local changes and the new revision. Don't replace the local configuration wholesale.
+For example, if you already have a project lead and a restricted reviewer, the right change may be two paragraphs in the lead's instructions and **no new agents**. Even creating a new file can hide an existing rule. Use the same guide for every later change, even if the installer originally created the project. Adapt the request to your objective:
 
-### Alternative: use the installer
+- **Upgrade:** “Compare the latest kit with our current setup and the previous revision if known. Propose only worthwhile improvements. Preserve local policies.”
+- **Add a host:** “Make our current setup available to Codex without changing how Pi works. Check role routing and permissions before enabling anything.”
 
-Use this for predictable file additions or to install only the skill. It checks paths and contents, not whether two sets of instructions are compatible. **Don't run the role installer over an agent-led integration**, even to add another host. Ask the agent to extend the existing setup so you don't introduce a second lead or duplicate roles. Before using skill-only, check that the capability and commands haven't already been adopted under other names.
+No installation record is required. The agent should recognize equivalent capabilities under other names. An optional one-line source note helps future comparisons; it doesn't control how the project is maintained.
 
-Select the actual project root, not a parent shared by multiple projects or a user configuration folder. Setup refuses your home directory and its ancestors, as well as paths inside `.git`, `.config`, `.agents`, `.claude`, `.codex`, `.opencode` or `.pi`. If the folder contains more than an optional `.git` directory, setup offers **Integrate Business Partner**, **Install engineering health only**, **Preview integration**, or **Cancel** (default). The installer inspects relevant paths, not your business data or Git history. It doesn't run project code.
+### Installer behavior in existing projects
 
-Preview either option with a local copy of the installer:
+A nonempty project gets a choice: show the agent prompt without writing, install the standalone skill, or cancel (default). `--dry-run` without `--skill-only` shows the prompt. **Migration:** `--integrate` is retired and exits with an error without writing. Replace it with the agent request above, not an installer rerun. Existing roles and adaptations need no conversion.
+
+### Standalone skill
+
+For a first installation only, check for equivalent skills, command aliases, automatic triggers and host-specific conflicts before using this shortcut. If unsure, ask your agent. The installer checks paths and contents, not how the host resolves names or permissions.
 
 ```sh
-python3 -I partner.py ./existing-project --integrate --agents all --engineering-health --dry-run
 python3 -I partner.py ./existing-project --skill-only --agents all --dry-run
 ```
 
-Remove `--dry-run` to review and confirm the file list. For unattended writes to a nonempty project, `--yes` also requires `--integrate` or `--skill-only`. Choose only the hosts you want. Skill-only adds the shared skill and selected command files, **no roles or root instructions**.
-
-- **Existing instructions stay in place.** If `AGENTS.md` differs, or is absent but `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.override.md` or `.claude/CLAUDE.md` exists, setup puts shared routing in `.agents/business-partner.md`. It doesn't create competing root instructions that might hide the originals. New native delegates are directed to read both the project instructions and the separate routing file.
-- **Check activation.** Don't assume the Director is active. Other instructions, including host-specific overrides, may change what gets loaded. Review the instructions for compatibility, then start a fresh primary session with the prompt printed by setup if needed. For example, with a custom `AGENTS.md`: “Read the existing project instructions and `.agents/business-partner.md`. Follow the Director role. Flag conflicts before acting.” For persistent routing, reconcile the instructions yourself in the entry point your host reads.
-- **No automatic upgrades.** `+` means new and `=` means byte-identical. Other differing files at selected paths (including older kit versions), links or incompatible file types block the whole plan before writing. Review conflicts manually or use `--skill-only` to leave roles alone. Repeating an unchanged install is safe. Check for host-specific naming or policy conflicts too; the installer can't infer how existing instructions, agents or hooks interact.
+Select only the hosts you use. Remove `--dry-run` to review and confirm the file list. This adds the shared skill and selected command files, **no roles or root instructions**. An identical selection is a no-op. Use your agent for an existing skill, partial installation or new host command. The installer refuses conflicting files and links at selected paths. Use a trusted project root, never your home directory, a shared parent or a configuration folder.
 
 Start with a real decision: “Customers are abandoning renewals. Find out what changed and what commitments we must preserve before recommending a fix.” The Director learns the current workflow and constraints as needed, without requiring a full audit or migration.
 
@@ -116,7 +116,7 @@ The [system guide](kit/.agents/skills/engineering-health/references/system.md) c
 
 Expect prioritized findings with evidence, business impact, proportional corrections, prevention, detection and a way to verify improvement. A recommendation to leave things alone is valid. For a later comparison, retain the report and revision yourself or explicitly request that the Director save them separately.
 
-**Existing workspace:** ask your agent to integrate only the skill, or use [skill-only installation](#alternative-use-the-installer) if you've already checked for conflicts. Neither requires adopting the roles.
+**Existing workspace:** ask your agent to integrate only the skill, or use [skill-only installation](#standalone-skill) if you've already checked for conflicts. Neither requires adopting the roles.
 
 ## Maintenance
 

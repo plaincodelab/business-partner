@@ -58,91 +58,53 @@ class ExistingProjectTests(unittest.TestCase):
     def test_requires_explicit_consent(self):
         before = self.snapshot()
         self.assertIn('Cancelled', self.run_setup(answers='\n'))
-        self.assertIn('Cancelled', self.run_setup(answers='1\nall\n\n\n'))
-        preview = self.run_setup(answers='3\nall\n\n')
-        self.assertIn('Preview only', preview)
-        self.assertIn('Engineering health: included (manual)', preview)
-        self.assertIn('Preview only', self.run_setup('--agents', 'core', '--dry-run'))
+        self.assertIn('Cancelled', self.run_setup(answers='2\nall\n\n'))
         self.run_setup('--agents', 'all', '--yes', success=False)
         self.run_setup('--agents', 'all', '--yes', '--int', success=False)
         self.run_setup('--agents', 'all', '--yes', '--integrate', '--skill-only', success=False)
         self.run_setup('--agents', 'all', '--yes', '--skill-only', '--no-engineering-health', success=False)
         self.assertEqual(self.snapshot(), before)
 
-    def test_integrate_and_repeat(self):
+    def test_agent_handoff_not_role_install(self):
+        self.add('CLAUDE.md', b'Desk Lead is the sole primary.\n')
+        self.add('packages/desk/AGENTS.override.md')
+        before = self.snapshot()
+        for text in (self.run_setup(answers='1\nall\n\ny\n'),
+                     self.run_setup('--agents', 'all', '--engineering-health', '--dry-run')):
+            self.assertIn('INTEGRATE.md', text)
+            self.assertIn('https://github.com/plaincodelab/business-partner', text)
+            self.assertIn('wait for approval', text)
+            self.assertIn('No files written', text)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_legacy_role_flag_does_not_silently_succeed(self):
+        before = self.snapshot()
+        for action in ('--dry-run', '--yes'):
+            text = self.run_setup('--agents', 'all', '--integrate', action, success=False)
+            self.assertIn('--integrate is retired', text)
+            self.assertIn('INTEGRATE.md', text)
+            self.assertEqual(self.snapshot(), before)
+
+    def test_host_addition_after_bootstrap_needs_agent(self):
+        self.project = self.base / 'new'
+        text = self.run_setup('--agents', 'pi', '--yes')
+        self.assertIn('INTEGRATE.md', text)
+        for variant in ('installed', 'adapted'):
+            if variant == 'adapted':
+                self.add('.agents/agents/director.md', b'Desk Lead owns renewals.\n')
+            before = self.snapshot()
+            for extra in ([], ['--integrate']):
+                report = self.run_setup('--agents', 'codex', '--yes', *extra, success=False)
+                self.assertIn('INTEGRATE.md', report)
+                self.assertEqual(self.snapshot(), before)
+
+    def test_skill_only_preserves_roles_and_repeats_cleanly(self):
+        self.add('AGENTS.md')
+        self.add('.agents/agents/director.md')
         self.add('.agents/skills/other/SKILL.md')
-        self.add('.codex/agents/local.toml')
-        self.add('.opencode/agents/local.md')
         before = self.snapshot()
-        text = self.run_setup(answers='1\nall\n\ny\n')
-        self.assertIn('Found: .git', text)
-        expected = {p.relative_to(KIT): p.read_bytes() for p in KIT.rglob('*') if p.is_file()}
-        after = self.snapshot()
-        self.assertEqual({p: after[p] for p in before}, before)
-        self.assertEqual({p: data for p, data in after.items() if p not in before and data is not None}, expected)
-        repeat = self.run_setup('--integrate', '--agents', 'all', '--engineering-health', '--yes')
-        self.assertIn('Already installed', repeat)
-        self.assertEqual(self.snapshot(), after)
-
-    def test_custom_entry_points_and_delegate_routing(self):
-        self.add('AGENTS.md')
-        self.add('CLAUDE.md', b'custom rules\n')
-        before = self.snapshot()
-        args = ('--agents', 'all', '--integrate', '--yes')
-        report = self.run_setup(*args)
-        self.assertIn('Automatic Director routing is not guaranteed', report)
-        self.assertIn('Keep existing instructions: CLAUDE.md', report)
-        self.assertIn('Confirm your host loads .agents/business-partner.md', report.split('Created and verified')[1])
-        after = self.snapshot()
-        self.assertEqual({p: after[p] for p in before}, before)
-        self.assertEqual(after[Path('.agents/business-partner.md')], (KIT / 'AGENTS.md').read_bytes())
-        adapters = list(self.project.glob('.*/agents/kit-*'))
-        self.assertEqual(len(adapters), 9)
-        for path in adapters:
-            self.assertIn('AGENTS.md, .agents/business-partner.md and .agents/agents/', path.read_text())
-        again = self.run_setup(*args)
-        self.assertIn('Already installed', again)
-        self.assertIn('Confirm your host loads .agents/business-partner.md', again)
-        self.assertEqual(self.snapshot(), after)
-
-    def test_custom_agents_no_competing_claude_import(self):
-        self.add('AGENTS.md')
-        self.run_setup('--integrate', '--agents', 'claude', '--yes')
-        self.assertFalse((self.project / 'CLAUDE.md').exists())
-        self.assertTrue((self.project / '.agents/business-partner.md').is_file())
-
-    def test_existing_claude_only(self):
-        self.add('CLAUDE.md')
-        text = self.run_setup('--integrate', '--agents', 'claude', '--yes')
-        self.assertIn('Keep existing instructions: CLAUDE.md', text)
-        self.assertEqual((self.project / 'CLAUDE.md').read_bytes(), b'local\r\n')
-        self.assertFalse((self.project / 'AGENTS.md').exists())
-        self.assertIn('Confirm your host loads .agents/business-partner.md', text)
-        self.assertEqual((self.project / '.agents/business-partner.md').read_bytes(), (KIT / 'AGENTS.md').read_bytes())
-
-    def test_other_instruction_files_are_not_shadowed(self):
-        root = self.project
-        for i, name in enumerate(('CLAUDE.md', 'AGENTS.override.md', 'CLAUDE.local.md', '.claude/CLAUDE.md')):
-            with self.subTest(name=name):
-                self.project = root / f'case-{i}'
-                original = self.add(name)
-                hosts = 'opencode' if name == 'CLAUDE.md' else 'all'
-                args = ('--integrate', '--agents', hosts, '--yes')
-                report = self.run_setup(*args)
-                self.assertIn('Confirm your host loads .agents/business-partner.md', report)
-                self.assertIn('Keep existing instructions: ' + name, report)
-                self.assertEqual(original.read_bytes(), b'local\r\n')
-                self.assertFalse((self.project / 'AGENTS.md').exists())
-                if name != 'CLAUDE.md':
-                    self.assertFalse((self.project / 'CLAUDE.md').exists())
-                for path in self.project.glob('.*/agents/kit-*'):
-                    self.assertIn('existing project instructions, .agents/business-partner.md', path.read_text())
-                self.assertIn('Already installed', self.run_setup(*args))
-
-    def test_skill_only_then_add_roles(self):
-        self.add('AGENTS.md')
-        before = self.snapshot()
-        self.run_setup('--agents', 'all', '--skill-only', '--dry-run')
+        preview = self.run_setup('--agents', 'all', '--skill-only', '--dry-run')
+        self.assertIn('command aliases', preview)
         self.assertEqual(self.snapshot(), before)
         self.run_setup(answers='2\nall\ny\n')
         after = self.snapshot()
@@ -150,20 +112,34 @@ class ExistingProjectTests(unittest.TestCase):
         expected.update(Path(f'.{host}/commands/engineering-health.md') for host in ('claude', 'opencode'))
         self.assertEqual({p for p, data in after.items() if data is not None and p not in before}, expected)
         self.assertEqual({p: after[p] for p in before}, before)
-        self.run_setup('--agents', 'all', '--integrate', '--engineering-health', '--yes')
-        integrated = self.snapshot()
-        self.assertEqual({p: integrated[p] for p in expected}, {p: after[p] for p in expected})
+        for path in expected:
+            self.assertEqual(after[path], (KIT / path).read_bytes())
+        text = self.run_setup('--agents', 'all', '--skill-only', '--yes')
+        self.assertIn('Already installed', text)
+        self.assertEqual(self.snapshot(), after)
 
-    def test_all_collisions_reported_before_any_write(self):
-        self.add('AGENTS.md')
-        paths = ['.agents/business-partner.md', '.agents/agents/director.md',
-                 '.claude/agents/kit-engineer.md', '.opencode/commands/engineering-health.md',
-                 '.codex/agents/kit-reviewer.toml', str(SKILL / 'SKILL.md')]
+    def test_skill_only_is_not_a_host_updater(self):
+        self.run_setup('--skill-only', '--agents', 'core', '--yes')
+        before = self.snapshot()
+        report = self.run_setup('--skill-only', '--agents', 'claude', '--yes', success=False)
+        self.assertIn('INTEGRATE.md', report)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_partial_or_renamed_skill_not_completed(self):
+        self.add(SKILL / 'notes.md')
+        before = self.snapshot()
+        text = self.run_setup('--agents', 'all', '--skill-only', '--yes', success=False)
+        self.assertIn('existing skill or command', text)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_all_skill_collisions_reported_before_any_write(self):
+        paths = ['.claude/commands/engineering-health.md', '.opencode/commands/engineering-health.md',
+                 str(SKILL / 'SKILL.md')]
         for name in paths:
             self.add(name)
         before = self.snapshot()
         for action in ('--dry-run', '--yes'):
-            text = self.run_setup('--agents', 'all', '--integrate', '--engineering-health', action, success=False)
+            text = self.run_setup('--agents', 'all', '--skill-only', action, success=False)
             for name in paths:
                 self.assertIn('Conflict: ' + name, text)
             self.assertEqual(self.snapshot(), before)
@@ -172,14 +148,14 @@ class ExistingProjectTests(unittest.TestCase):
         outside = self.base / 'outside'
         outside.mkdir()
         (self.project / '.agents').symlink_to(outside, target_is_directory=True)
-        (self.project / 'AGENTS.md').symlink_to(outside / 'missing')
-        self.add('.claude/agents')
-        os.mkfifo(self.project / 'CLAUDE.md')
-        text = self.run_setup('--agents', 'all', '--integrate', '--engineering-health', '--yes', success=False)
-        for path in ['AGENTS.md', 'CLAUDE.md', '.claude/agents/kit-engineer.md', '.agents/agents/director.md']:
-            self.assertIn('Conflict: ' + path, text)
+        self.add('.claude/commands')
+        (self.project / '.opencode/commands').mkdir(parents=True)
+        os.mkfifo(self.project / '.opencode/commands/engineering-health.md')
+        text = self.run_setup('--agents', 'all', '--skill-only', '--yes', success=False)
+        for path in [SKILL / 'SKILL.md', '.claude/commands/engineering-health.md',
+                     '.opencode/commands/engineering-health.md']:
+            self.assertIn('Conflict: ' + str(path), text)
         self.assertEqual(list(outside.iterdir()), [])
-        self.assertFalse((self.project / '.codex').exists())
 
     def test_destination_rechecked_after_confirmation(self):
         # Insert a link after the preview, before responding to the final prompt.

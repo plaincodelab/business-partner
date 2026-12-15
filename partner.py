@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Set up Business Partner in a new or existing workspace. Python 3.9+, macOS/Linux."""
+"""Bootstrap a new Business Partner workspace or install a standalone skill. Python 3.9+, macOS/Linux."""
 
 import argparse
 from dataclasses import dataclass, field
@@ -72,7 +72,7 @@ def existing_project(dest):
                for entry in dest.iterdir())
 
 
-def file_state(dest, rel, text=None):
+def file_state(dest, rel, text):
     # Walk from the project root, never through an existing link or special file.
     path = dest
     for part in Path(rel).parts:
@@ -86,8 +86,6 @@ def file_state(dest, rel, text=None):
                 return 'unsafe'
         elif not stat.S_ISREG(info.st_mode):
             return 'unsafe'
-    if text is None:
-        return 'present'
     expected = text.encode('utf-8')
     return 'same' if info.st_size == len(expected) and path.read_bytes() == expected else 'different'
 
@@ -96,47 +94,23 @@ def file_state(dest, rel, text=None):
 class Preview:
     create: dict = field(default_factory=dict)
     unchanged: list = field(default_factory=list)
-    preserved: list = field(default_factory=list)
     conflicts: list = field(default_factory=list)
-    router: str = 'AGENTS.md'
-
-
-def route_instructions(dest, files, result):
-    # A new entry point can shadow another host's fallback even without overwriting it.
-    agents = file_state(dest, 'AGENTS.md', files['AGENTS.md'])
-    alternatives = ('CLAUDE.md', 'CLAUDE.local.md', 'AGENTS.override.md', '.claude/CLAUDE.md')
-    present = [name for name in alternatives if file_state(dest, name) != 'new']
-    if agents == 'different' or (agents == 'new' and present):
-        result.router = '.agents/business-partner.md'
-        files[result.router] = files.pop('AGENTS.md')
-        if agents == 'different':
-            result.preserved.append('AGENTS.md')
-        existing = 'project-root AGENTS.md' if agents == 'different' else 'existing project instructions'
-        for rel, text in files.items():
-            if '/agents/kit-' in rel:
-                files[rel] = text.replace('Read project-root AGENTS.md and ',
-                                          f'Read {existing}, {result.router} and ')
-    if agents == 'different' or present:
-        if 'CLAUDE.md' not in present:
-            files.pop('CLAUDE.md', None)
-        result.preserved.extend(name for name in present if name not in files)
 
 
 def prepare(dest, files):
     result = Preview()
-    files = files.copy()
-    if 'AGENTS.md' in files:
-        route_instructions(dest, files, result)
     for rel, text in sorted(files.items()):
         state = file_state(dest, rel, text)
         if state == 'new':
             result.create[rel] = text
         elif state == 'same':
             result.unchanged.append(rel)
-        elif state == 'different' and rel == 'CLAUDE.md':
-            result.preserved.append(rel)
         else:
             result.conflicts.append((rel, state))
+    # A partial skill or new host command is maintenance, not a clean install.
+    if 'AGENTS.md' not in files and result.create and not result.conflicts:
+        if result.unchanged or (dest / '.agents/skills/engineering-health').exists():
+            result.conflicts.append(('engineering-health', 'existing'))
     return result
 
 
@@ -166,31 +140,36 @@ def install(dest, files):
         raise
 
 
-def choose_action(dest, args):
+def show_handoff():
+    print('For adoption, upgrades or new hosts, give your project agent this prompt:')
+    print('Use INTEGRATE.md and the kit from one reviewed revision of '
+          'https://github.com/plaincodelab/business-partner. Check existing capabilities and conflicts. '
+          'Propose the smallest safe change and wait for approval before editing.')
+    print('No files written.')
+
+
+def existing_action(dest, args):
     print('Existing project:', ascii(str(dest)))
-    for name in ('AGENTS.md', 'AGENTS.override.md', 'CLAUDE.md', 'CLAUDE.local.md',
-                 '.agents', '.claude', '.opencode', '.codex', '.git'):
-        if (dest / name).is_symlink() or (dest / name).exists():
-            print('  Found:', name)
     if args.skill_only:
         return 'skill'
-    if args.integrate or args.dry_run:
-        return 'integrate'
-    if args.yes:
-        raise ValueError('Existing project: specify --integrate or --skill-only. Preview with --dry-run.')
-    print('1. Integrate Business Partner\n2. Install engineering health only\n3. Preview integration\n4. Cancel')
-    choice = input('Action [4]: ').strip()
-    actions = {'1': 'integrate', '2': 'skill', '3': 'preview', '4': 'cancel'}
-    if choice and choice not in actions:
+    if args.yes and not args.dry_run:
+        raise ValueError('Existing project: use INTEGRATE.md with your agent or --skill-only for a new skill.')
+    if args.dry_run:
+        return 'handoff'
+    print('1. Show agent integration prompt (no writes)\n2. Install engineering health only\n3. Cancel')
+    choice = input('Action [3]: ').strip()
+    if choice in ('', '3'):
+        return 'cancel'
+    if choice not in ('1', '2'):
         raise ValueError('Unknown action. No files written.')
-    return actions[choice or '4']
+    return 'skill' if choice == '2' else 'handoff'
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('folder', nargs='?', help='project folder; parent must exist')
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument('--integrate', action='store_true', help='allow setup in a nonempty project')
+    mode.add_argument('--integrate', action='store_true', help='retired: use INTEGRATE.md with your agent')
     mode.add_argument('--skill-only', action='store_true', help='install only engineering health and selected commands')
     parser.add_argument('--agents', help='detected, all, core, or comma-separated pi,claude,opencode,codex')
     health = parser.add_mutually_exclusive_group()
@@ -216,13 +195,21 @@ def main():
     existing = existing_project(dest)
     # Use the same physical path we display, even through a linked parent.
     dest = dest.resolve()
-    action = choose_action(dest, args) if existing else ('skill' if args.skill_only else 'integrate')
+    if args.integrate:
+        show_handoff()
+        raise ValueError('--integrate is retired. The installer only creates roles in a new or empty project.')
+    action = existing_action(dest, args) if existing else ('skill' if args.skill_only else 'bootstrap')
+    if action == 'handoff':
+        show_handoff()
+        return
     if action == 'cancel':
         print('Cancelled. No files written.')
         return
     skill_only = action == 'skill'
     if skill_only and args.engineering_health is False:
         parser.error('Skill-only installation conflicts with --no-engineering-health')
+    if skill_only:
+        print('First installation only. Check for equivalent skills, command aliases and automatic triggers first.')
     if args.agents is None:
         default = 'detected' if detected else 'core'
         print('Choose any of pi, claude, opencode, codex; or all / core (no host adapters).')
@@ -245,17 +232,13 @@ def main():
         print('  +', path)
     for path in preview.unchanged:
         print('  =', path, '(identical)')
-    for path in preview.preserved:
-        print('  Keep existing instructions:', path)
-    if existing and not skill_only:
-        print('Automatic Director routing is not guaranteed. Check existing instructions for conflicts.')
+    reasons = {'different': 'different contents', 'unsafe': 'link or wrong file type',
+               'existing': 'existing skill or command'}
     for path, state in preview.conflicts:
-        print('  Conflict:', path, '(different contents)' if state == 'different' else '(link or wrong file type)')
+        print('  Conflict:', path, '(' + reasons[state] + ')')
     if preview.conflicts:
-        if not skill_only:
-            print('Older kit files also count as conflicts. To add just the review, try --skill-only.')
-        raise ValueError('Resolve conflicts manually before retrying. No files written.')
-    if args.dry_run or action == 'preview':
+        raise ValueError('Review conflicts with your agent using INTEGRATE.md. No files written.')
+    if args.dry_run:
         print('Preview only. No files written.')
         return
     if preview.create:
@@ -269,10 +252,7 @@ def main():
     else:
         print('Already installed. No files written.')
     print('Start a fresh session in', ascii(str(dest)))
-    if existing and not skill_only:
-        print('Confirm your host loads', preview.router + '. Otherwise start each primary session with:')
-        print('Read the existing project instructions and', preview.router + '.',
-              'Follow the Director role. Flag conflicts before acting.')
+    print('For future changes or additional hosts, ask your agent to use Business Partner INTEGRATE.md.')
     if not skill_only:
         print('Give the primary agent your business ambition or current decision.')
     if hosts:

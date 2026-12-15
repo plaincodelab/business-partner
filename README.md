@@ -1,0 +1,62 @@
+# Business Partner
+
+Start a new workspace with a business objective, not a backlog. Your primary agent acts as the Director: it investigates the problem, recommends where to invest, and can do the work itself. A process change, buying an existing solution, or stopping can be better than writing software.
+
+## Quick start
+
+On macOS or Linux with Python 3.9+, download the [standalone installer](partner.py) to a temporary file. Inspect it before running. For a repeatable version, replace `main` in the URL with a reviewed commit SHA.
+
+```sh
+setup=$(mktemp) && curl -fsSL https://raw.githubusercontent.com/plaincodelab/business-partner/main/partner.py -o "$setup"
+```
+
+```sh
+python3 -I "$setup"
+```
+
+Choose a new or empty project folder, select the hosts, then confirm the preview. The installer **detects executable names on PATH**, not login status, feature support, shell aliases or IDE integrations. Press Enter to select the detected hosts. You can instead enter `pi,claude`, `all`, or `core` for shared roles only. No detected CLI? You can still prepare a workspace.
+
+The installer works offline once downloaded. It doesn't install or run agents, change global settings, create a Git repository, fetch templates or require administrator access. It refuses an existing nonempty folder (except a real `.git` directory) and never overwrites files. Use a trusted, private destination without concurrent writers. Writes are not transactional; inspect partial files if interrupted. This is a starter, not an upgrade or merge tool.
+
+For explicit selections, using the same downloaded file:
+
+```sh
+python3 -I "$setup" ./my-business --agents detected --dry-run
+python3 -I "$setup" ./my-business --agents pi,claude --yes
+```
+
+`--yes` requires both a folder and `--agents`. `--dry-run` never writes the workspace. To use a checkout instead of downloading a single file, run `python3 -I partner.py` from the checkout and choose a different, empty directory.
+
+## Start with the ambition
+
+Open the resulting workspace and launch **one** of `pi`, `claude`, `opencode` or `codex` normally. No manual Director selection. For example:
+
+> I want to find out if independent workshops would pay for help reducing repeat visits. I have six weeks to decide whether to invest. Start with my notes. Don't contact anyone or spend money.
+
+The Director should investigate what it can, surface uncertainties that affect the decision, and recommend a useful next step. A working implementation is not evidence that the business outcome improved. Future sessions can use saved evidence and decisions, not necessarily previous conversations. Nothing monitors your business in the background.
+
+## Four roles, used as needed
+
+| Role | Responsibility |
+| --- | --- |
+| [Director](kit/.agents/agents/director.md) | Understand the business, prioritize, execute, verify, learn and adapt. |
+| [Investigator](kit/.agents/agents/investigator.md) | Gather evidence, test competing explanations, identify what remains unknown. |
+| [Engineer](kit/.agents/agents/engineer.md) | Deliver technical outcomes including architecture, infrastructure, tests and recovery. |
+| [Reviewer](kit/.agents/agents/reviewer.md) | Independently challenge a decision, experiment or implementation. |
+
+[AGENTS.md](kit/AGENTS.md) routes each session to its role. All selections include the four Markdown roles. The Director works directly unless handing off adds value. Separate delegates are optional, not mandatory stages.
+
+| Selection | Additional project files | Notes |
+| --- | --- | --- |
+| `pi` | None | Stock Pi reads AGENTS.md. Role files alone do not spawn agents. |
+| `claude` | `CLAUDE.md` and `.claude/agents/` | Claude Code imports AGENTS.md. Check `/agents`. |
+| `opencode` | `.opencode/agents/` | Look for the named agents in the `@` menu. |
+| `codex` | `.codex/agents/` | Requires a version with project custom agents enabled. |
+
+Native definitions use `kit-investigator`, `kit-engineer` and `kit-reviewer`. Host support, trust settings and effective permissions vary. Routing is by instruction, not enforcement. Check actual file reads and available tools before relying on delegation. If your primary session skips the instructions, ask it to read `AGENTS.md` and `.agents/agents/director.md`.
+
+**Review the files before trusting a project.** Prompts cannot enforce permissions. The Engineer may have a shell. The Investigator may have web tools; authorize research boundaries explicitly. A read-only filesystem is not a network sandbox. Keep private customer information and credentials out of external queries and source control.
+
+## Maintenance
+
+Edit the role texts and adapters under [kit](kit/), then run `python3 tools/sync.py` to refresh the embedded copy. Only allowlisted text files are included. Run `python3 -B -m unittest discover -s tests -v` to check CLI behavior, template consistency and installation safety. These tests do not establish host compatibility, business outcomes or model reliability.

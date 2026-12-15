@@ -1,0 +1,132 @@
+import itertools
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+KIT = ROOT / 'kit'
+SCRIPT = ROOT / 'partner.py'
+HOSTS = ('pi', 'claude', 'opencode', 'codex')
+
+
+class InstallerTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name)
+        self.bin = self.base / 'bin'
+        self.bin.mkdir()
+        self.target = self.base / 'new workspace'
+
+    def cli(self, *args, answers='', success=True):
+        result = subprocess.run(
+            [sys.executable, '-IBS', str(SCRIPT), *map(str, args)],
+            env=dict(os.environ, PATH=str(self.bin)), cwd=self.base,
+            input=answers, capture_output=True, text=True, timeout=10,
+        )
+        self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
+        return result.stdout + result.stderr
+
+    def fake_cli(self, name):
+        file = self.bin / name
+        file.write_text('#!/bin/sh\ntouch_me=unexpected; echo "$touch_me" > called\n')
+        file.chmod(0o700)
+
+    def verify_install(self, target, hosts):
+        names = {Path('AGENTS.md')}
+        for role in ('director', 'investigator', 'engineer', 'reviewer'):
+            names.add(Path('.agents/agents') / (role + '.md'))
+        if 'claude' in hosts:
+            names.add(Path('CLAUDE.md'))
+        for host in set(hosts) - {'pi'}:
+            ext = '.toml' if host == 'codex' else '.md'
+            for role in ('investigator', 'engineer', 'reviewer'):
+                names.add(Path('.' + host) / 'agents' / ('kit-' + role + ext))
+        self.assertEqual(names, {p.relative_to(target) for p in target.rglob('*') if p.is_file()})
+        for rel in names:
+            self.assertEqual((target / rel).read_bytes(), (KIT / rel).read_bytes(), rel)
+
+    def test_every_combination(self):
+        for n in range(5):
+            for hosts in itertools.combinations(HOSTS, n):
+                choice = ','.join(hosts) or 'core'
+                with self.subTest(choice=choice):
+                    target = self.base / choice
+                    self.cli(target, '--agents', choice, '--yes')
+                    self.verify_install(target, hosts)
+
+    def test_detected_default_does_not_execute_cli(self):
+        self.fake_cli('codex')
+        self.fake_cli('pi')
+        (self.bin / 'claude').touch()  # Not executable.
+        text = self.cli(answers='new workspace\n\ny\n')
+        self.assertIn('pi, codex', text)
+        self.assertFalse((self.base / 'called').exists())
+        self.verify_install(self.target, ('pi', 'codex'))
+
+    def test_override_detected(self):
+        self.fake_cli('claude')
+        self.cli(self.target, answers='opencode, PI,pi\nyes\n')
+        self.verify_install(self.target, ('opencode', 'pi'))
+
+    def test_no_cli_default(self):
+        self.cli(self.target, answers='\ny\n')
+        self.verify_install(self.target, ())
+
+    def test_empty_directory_and_all(self):
+        self.target.mkdir()
+        self.cli(self.target, '--agents', 'all', '--yes')
+        self.verify_install(self.target, HOSTS)
+
+    def test_dry_run_and_decline_write_nothing(self):
+        self.fake_cli('claude')
+        text = self.cli(self.target, '--agents', 'detected', '--dry-run')
+        self.assertIn('.claude/agents/kit-reviewer.md', text)
+        self.assertFalse(self.target.exists())
+        self.cli(self.target, '--agents', 'all', answers='\n')
+        self.assertFalse(self.target.exists())
+        self.cli(self.target, '--agents', 'pi', success=False)  # EOF
+        self.assertFalse(self.target.exists())
+
+    def test_bad_arguments(self):
+        for args in [('--yes',), ('--agents', 'detected', '--yes'),
+                     ('--agents', 'unknown'), ('--agents', '../x'), ('--agents', '')]:
+            self.cli(self.target, *args, success=False)
+        self.cli('--agents', 'all', '--yes', success=False)
+        self.assertFalse(self.target.exists())
+
+    def test_existing_files_preserved(self):
+        self.target.mkdir()
+        existing = self.target / 'AGENTS.md'
+        existing.write_text('leave me alone')
+        self.cli(self.target, '--agents', 'all', '--yes', success=False)
+        self.assertEqual(existing.read_text(), 'leave me alone')
+        self.assertEqual(list(self.target.iterdir()), [existing])
+
+    def test_git_directory_preserved(self):
+        marker = self.target / '.git' / 'HEAD'
+        marker.parent.mkdir(parents=True)
+        marker.write_text('original')
+        self.cli(self.target, '--agents', 'core', '--yes')
+        self.assertEqual(marker.read_text(), 'original')
+        self.assertTrue((self.target / 'AGENTS.md').is_file())
+
+    def test_reject_links(self):
+        elsewhere = self.base / 'elsewhere'
+        elsewhere.mkdir()
+        self.target.symlink_to(elsewhere, target_is_directory=True)
+        self.cli(self.target, '--agents', 'core', '--yes', success=False)
+        self.target.unlink()
+        self.target.mkdir()
+        (self.target / '.git').symlink_to(elsewhere, target_is_directory=True)
+        self.cli(self.target, '--agents', 'all', '--yes', success=False)
+        self.assertEqual(list(elsewhere.iterdir()), [])
+        self.assertFalse((self.target / 'AGENTS.md').exists())
+
+
+if __name__ == '__main__':
+    unittest.main()

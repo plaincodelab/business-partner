@@ -57,6 +57,26 @@ Native definitions use `kit-investigator`, `kit-engineer` and `kit-reviewer`. Ho
 
 **Review the files before trusting a project.** Prompts cannot enforce permissions. The Engineer may have a shell. The Investigator may have web tools; authorize research boundaries explicitly. A read-only filesystem is not a network sandbox. Keep private customer information and credentials out of external queries and source control.
 
+## Optional engineering health review
+
+Add `--engineering-health` when setting up a **new** workspace. Otherwise the installer adds no skills. To preview, run `python3 -I partner.py ./my-business --agents all --engineering-health --dry-run` from this checkout; remove `--dry-run` to proceed after confirmation.
+
+[Engineering health](kit/.agents/skills/engineering-health/SKILL.md) is a manual, read-only assessment of accumulated risk, not a feature review, scheduler or automatic repair. Use it before a consequential commitment, after substantial change, or when rework, incidents or user friction warrant it. Scope it to the whole system, a specific concern, a journey, or changes since a named baseline.
+
+| Host | Example invocation |
+| --- | --- |
+| Pi | `/skill:engineering-health architecture and provider exit costs` |
+| Claude Code or OpenCode | `/engineering-health UI/UX of checkout on mobile, including failed payments` |
+| Codex | `$engineering-health compare data integrity against the last release` |
+
+Use a fresh session with project skills or commands enabled. Host versions and permissions vary. If native invocation is unavailable, ask **“Use `.agents/skills/engineering-health/SKILL.md` to review this project. Report findings only.”** The skill requests explicit invocation; metadata enforcement depends on the host. A Director may ask a separate Reviewer to perform the assessment. A solo review is not independent.
+
+The [system guide](kit/.agents/skills/engineering-health/references/system.md) covers architecture, design, data, security, operations, testability and more. The [UI/UX guide](kit/.agents/skills/engineering-health/references/ui-ux.md) follows real tasks, visual hierarchy, accessibility, responsive layouts, feedback and recovery. Both use the same findings format. Provide authorized screenshots, recordings or test results if available; source inspection alone cannot establish the rendered experience or customer impact.
+
+Expect prioritized findings with evidence, business impact, proportional corrections, prevention, detection and a way to verify improvement. A recommendation to leave things alone is valid. For a later comparison, retain the report and revision yourself or explicitly request that the Director save them separately.
+
+**Existing workspace:** don't rerun the installer over it. Inspect the files first. Copy the complete `kit/.agents/skills/engineering-health/` directory to `.agents/skills/engineering-health/` under the project root without overwriting existing files. For Claude Code or OpenCode, also copy the corresponding `kit/.claude/commands/engineering-health.md` or `kit/.opencode/commands/engineering-health.md` to the same relative path without the `kit/` prefix. No global installation or other roles are required.
+
 ## Maintenance
 
 Edit the role texts and adapters under [kit](kit/), then run `python3 tools/sync.py` to refresh the embedded copy. Only allowlisted text files are included. Run `python3 -B -m unittest discover -s tests -v` to check CLI behavior, template consistency and installation safety. These tests do not establish host compatibility, business outcomes or model reliability.

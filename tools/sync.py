@@ -12,6 +12,12 @@ def bundle():
     paths = {
         'core': ['AGENTS.md'] + [f'.agents/agents/{role}.md' for role in ('director', *DELEGATES)],
         'pi': [],
+        'health': [
+            f'.agents/skills/engineering-health/{name}'
+            for name in ('SKILL.md', 'references/system.md', 'references/ui-ux.md', 'agents/openai.yaml')
+        ],
+        'health-claude': ['.claude/commands/engineering-health.md'],
+        'health-opencode': ['.opencode/commands/engineering-health.md'],
     }
     for host in ('claude', 'opencode', 'codex'):
         ext = 'toml' if host == 'codex' else 'md'

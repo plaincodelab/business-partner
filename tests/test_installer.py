@@ -36,7 +36,7 @@ class InstallerTests(unittest.TestCase):
         file.write_text('#!/bin/sh\ntouch_me=unexpected; echo "$touch_me" > called\n')
         file.chmod(0o700)
 
-    def verify_install(self, target, hosts):
+    def verify_install(self, target, hosts, health=False):
         names = {Path('AGENTS.md')}
         for role in ('director', 'investigator', 'engineer', 'reviewer'):
             names.add(Path('.agents/agents') / (role + '.md'))
@@ -46,6 +46,12 @@ class InstallerTests(unittest.TestCase):
             ext = '.toml' if host == 'codex' else '.md'
             for role in ('investigator', 'engineer', 'reviewer'):
                 names.add(Path('.' + host) / 'agents' / ('kit-' + role + ext))
+        if health:
+            skill = Path('.agents/skills/engineering-health')
+            for child in ('SKILL.md', 'references/system.md', 'references/ui-ux.md', 'agents/openai.yaml'):
+                names.add(skill / child)
+            for host in set(hosts) & {'claude', 'opencode'}:
+                names.add(Path('.' + host) / 'commands/engineering-health.md')
         self.assertEqual(names, {p.relative_to(target) for p in target.rglob('*') if p.is_file()})
         for rel in names:
             self.assertEqual((target / rel).read_bytes(), (KIT / rel).read_bytes(), rel)
@@ -58,6 +64,36 @@ class InstallerTests(unittest.TestCase):
                     target = self.base / choice
                     self.cli(target, '--agents', choice, '--yes')
                     self.verify_install(target, hosts)
+
+    def test_opt_in_health_and_command_routing(self):
+        for host in (*HOSTS, 'core', 'all'):
+            with self.subTest(host=host):
+                target = self.base / host
+                self.cli(target, '--agents', host, '--engineering-health', '--yes')
+                hosts = HOSTS if host == 'all' else (() if host == 'core' else (host,))
+                self.verify_install(target, hosts, health=True)
+                skill = Path('.agents/skills/engineering-health/SKILL.md')
+                text = (target / skill).read_text(encoding='utf-8')
+                self.assertIn('disable-model-invocation: true', text.split('---', 2)[1])
+                self.assertIn('allow_implicit_invocation: false',
+                              (target / skill.parent / 'agents/openai.yaml').read_text())
+                for reference in ('references/system.md', 'references/ui-ux.md'):
+                    self.assertIn('(' + reference + ')', text)
+                for command in target.glob('.*/commands/engineering-health.md'):
+                    body = command.read_text(encoding='utf-8')
+                    self.assertIn(str(skill), body)
+                    self.assertIn('$ARGUMENTS', body)
+
+    def test_health_preview_and_cancel(self):
+        self.fake_cli('opencode')
+        options = (self.target, '--agents', 'detected', '--engineering-health')
+        preview = self.cli(*options, '--dry-run')
+        self.assertIn('.opencode/commands/engineering-health.md', preview)
+        self.assertNotIn('.claude/commands/', preview)
+        self.assertIn('references/ui-ux.md', preview)
+        self.assertFalse(self.target.exists())
+        self.cli(*options, answers='n\n')
+        self.assertFalse(self.target.exists())
 
     def test_detected_default_does_not_execute_cli(self):
         self.fake_cli('codex')

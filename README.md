@@ -4,25 +4,23 @@ Start a new workspace with a business objective, not a backlog. Your primary age
 
 ## Quick start
 
-On macOS or Linux with Python 3.9+, download the [standalone installer](partner.py) to a temporary file. Inspect it before running. For a repeatable version, replace `main` in the URL with a reviewed commit SHA.
+On macOS or Linux with **Bash or Zsh**, `curl` and Python 3.9+, run:
 
-```sh
-setup=$(mktemp) && curl -fsSL https://raw.githubusercontent.com/plaincodelab/business-partner/main/partner.py -o "$setup"
+```bash
+python3 -I <(curl -fsSL https://raw.githubusercontent.com/plaincodelab/business-partner/main/partner.py)
 ```
 
-```sh
-python3 -I "$setup"
-```
+This runs the [installer](partner.py) directly from `main` while keeping the terminal available for prompts. Use it only if you trust the source. A failed download may not make Python exit with an error. For a reproducible install, download `partner.py` from a specific commit, inspect it and run `python3 -I partner.py`.
 
 Choose a new or empty project folder, select the hosts, choose whether to include the [engineering health skill](#optional-engineering-health-review), then confirm the preview with `y`. Press Enter at the skill prompt to include it or `n` to skip. Installing it does not run a review. The installer **detects executable names on PATH**, not login status, feature support, shell aliases or IDE integrations. Press Enter to select the detected hosts. You can instead enter `pi,claude`, `all`, or `core` for shared roles only. No detected CLI? You can still prepare a workspace.
 
 The installer works offline once downloaded. It doesn't install or run agents, change global settings, create a Git repository, fetch templates or require administrator access. It refuses an existing nonempty folder (except a real `.git` directory) and never overwrites files. Use a trusted, private destination without concurrent writers. Writes are not transactional; inspect partial files if interrupted. This is a starter, not an upgrade or merge tool.
 
-For explicit selections, using the same downloaded file:
+For explicit selections, append flags to the quick-start command or use a local copy of `partner.py`:
 
 ```sh
-python3 -I "$setup" ./my-business --agents detected --engineering-health --dry-run
-python3 -I "$setup" ./my-business --agents detected --engineering-health --yes
+python3 -I partner.py ./my-business --agents detected --engineering-health --dry-run
+python3 -I partner.py ./my-business --agents detected --engineering-health --yes
 ```
 
 `--yes` requires both a folder and `--agents`. `--dry-run` never writes the workspace. To use a checkout instead of downloading a single file, run `python3 -I partner.py` from the checkout and choose a different, empty directory.

@@ -61,13 +61,17 @@ Native definitions use `kit-investigator`, `kit-engineer` and `kit-reviewer`. Ho
 
 Add `--engineering-health` when setting up a **new** workspace. Otherwise the installer adds no skills. To preview, run `python3 -I partner.py ./my-business --agents all --engineering-health --dry-run` from this checkout; remove `--dry-run` to proceed after confirmation.
 
-[Engineering health](kit/.agents/skills/engineering-health/SKILL.md) is a manual, read-only assessment of accumulated risk, not a feature review, scheduler or automatic repair. Use it before a consequential commitment, after substantial change, or when rework, incidents or user friction warrant it. Scope it to the whole system, a specific concern, a journey, or changes since a named baseline.
+[Engineering health](kit/.agents/skills/engineering-health/SKILL.md) is a manual, read-only assessment of accumulated risk, not a feature review, scheduler or automatic repair. Use normal tests and change review for routine edits. Choose a focused review before a hard-to-reverse decision or when incidents, rework or user friction recur. Use adaptive after a stretch of development, and comprehensive at major milestones such as the first production launch. Skip a repeat review if little has changed.
 
-| Host | Example invocation |
-| --- | --- |
-| Pi | `/skill:engineering-health architecture and provider exit costs` |
-| Claude Code or OpenCode | `/engineering-health UI/UX of checkout on mobile, including failed payments` |
-| Codex | `$engineering-health compare data integrity against the last release` |
+| Mode | What to expect | Example (Pi) |
+| --- | --- | --- |
+| **Adaptive** (default) | Select concerns by risk and explain the scope. | `/skill:engineering-health` |
+| **Comprehensive** | Account for all 16 dimensions, with evidence, gaps and reasons for exclusions. | `/skill:engineering-health comprehensive` |
+| **Focused** | Investigate a named concern, subsystem or user journey in depth. | `/skill:engineering-health focused UI/UX of mobile checkout` |
+
+Use `/engineering-health` in Claude Code or OpenCode, or `$engineering-health` in Codex, with the same arguments. A named focus without a mode still works. Scope and baseline are independent of mode: `comprehensive billing since the last release` covers all dimensions **within billing**. A missing baseline cannot establish a trend.
+
+The [16 dimensions](kit/.agents/skills/engineering-health/SKILL.md#assessment-dimensions) are architecture, design, evolvability, domain modeling, data modeling, security, reliability, performance, testability, operability, infrastructure, engineering environment, knowledge, business alignment, UI and UX. Comprehensive reviews distinguish a finding (including accepted risk), no issue in the sample, insufficient evidence, skipped work and inapplicability. They do not award a score.
 
 Use a fresh session with project skills or commands enabled. Host versions and permissions vary. If native invocation is unavailable, ask **“Use `.agents/skills/engineering-health/SKILL.md` to review this project. Report findings only.”** The skill requests explicit invocation; metadata enforcement depends on the host. A Director may ask a separate Reviewer to perform the assessment. A solo review is not independent.
 

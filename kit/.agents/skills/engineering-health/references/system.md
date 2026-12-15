@@ -4,12 +4,14 @@ Select questions that bear on the decision. A two-person prototype and a long-li
 
 ## Business fit, architecture and code quality
 
-- Trace a real business rule from input through decisions, storage, output and downstream consumers. Who owns it? Do vocabulary, units, identities, state transitions and exceptions agree? Does a change demand coordinated edits in unrelated features? Distinguish duplicated business decisions from coincidentally similar code.
-- Compare intended boundaries with actual imports, data access, configuration and runtime dependencies. Look for cycles, hidden side effects, shared mutable state, mixed responsibilities or cross-boundary writes. What happens when one part changes or is unavailable?
-- Examine a representative difficult change. Look for implicit preconditions, fragmented error handling, inconsistent defaults and abstractions that obscure rather than protect a decision. Prefer eliminating a special case to adding another layer. File size, complexity metrics and style deviations are clues, not findings.
+- Trace a real business rule from input through decisions, storage, output and downstream consumers. Who owns it? Compare the language domain experts use with names in code, schemas and UI. Within a context, do units, identities, transitions and invariants agree? Across contexts, can a term such as “customer” mean different things? Check translation at that boundary rather than forcing one universal model. Distinguish duplicated business decisions from coincidentally similar code.
+- Compare intended boundaries with actual imports, data access, configuration and runtime dependencies. Check architectural conformance against live decisions, not a preferred style. Look for erosion through cycles, reversed dependency direction or cross-boundary writes. Check cohesion: do related rules change together while unrelated features can evolve separately? Distinguish an intentional exception from repeated drift. What happens when one part changes or is unavailable?
+- Examine a representative difficult change. Check separation of concerns and information hiding: can callers bypass invariants, mutate private state or depend on incidental storage details? Look for hidden side effects, mixed responsibilities, implicit preconditions, fragmented error handling, inconsistent defaults and unnecessary abstractions. Prefer eliminating a special case to adding another layer. File size, complexity metrics and style deviations are clues, not findings.
 - Check whether current scale, staffing, expected lifetime, commitments and incident history justify the architecture and operating cost. Consider deletion, consolidation and buying as well as building.
 
-## Replaceability and third parties
+## Evolvability, extensibility and third parties
+
+Pick a likely change supported by product plans or history, such as a second pricing policy. Trace which modules, contracts, data and deployments must change together. Look for change amplification: would a local decision require edits across unrelated features? Compare the cost of adapting when needed against maintaining an extension point today. Do not demand speculative abstractions.
 
 Walk through losing or replacing a material provider. Trace proprietary types, identifiers, billing semantics, contract terms, customer data, export formats, historical records, credentials, operational dependencies and rollback. Which constraints survive a code rewrite? Test claims of portability against available evidence of a complete export, restore and reconciliation, not merely an interface or a successful download.
 
@@ -34,6 +36,8 @@ Example: a billing adapter isolates SDK calls, but customer balances depend on h
 
 ## Tests, knowledge and engineering environment
 
+- Check isolation and controllability. Can the test hold time, randomness, shared state and external responses constant, substitute a dependency and reproduce a failure without production access? Does a contract check keep the substitute faithful? Distinguish accidental flakiness from real concurrency risks.
 - For the highest-risk rule, find evidence of normal, boundary, failure and recovery cases. Would the checks notice a plausible wrong implementation? Look for green checks that exercise the wrong artifact, overly permissive mocks, brittle assertions, skipped suites and nondeterminism.
 - Trace how a fresh contributor would discover the current rule, decision rationale, safe setup, representative test and release path. Look for competing authorities, stale instructions and recurring investigation, not documentation volume.
+- Compare human and agent workflows. Look for repeated context reconstruction, irrelevant mandatory reads, manual handoffs and tools that cannot verify the actual delivery. Use available traces to separate useful exploration from recurring waste. Distinguish repeated cached input from new context; fewer tokens do not prove better outcomes.
 - Compare defect history, rework and manual steps against the cost of proposed prevention. Consider changing an interface or making an invalid state impossible before suggesting a lint rule, hook, new agent or mandatory review. Name when to retire the intervention if it stops helping.

@@ -118,9 +118,15 @@ A working implementation is not evidence that the business outcome improved. Fut
 
 **Routine work doesn't need a permission round trip.** For an authorized change in an approved environment, the Director assigns the work and follows up directly. The Engineer can fix a validation message, preserve unrelated edits and choose safe checks without proving the whole workspace is sandboxed. This grants no new access, external sharing, configuration changes or budget. If your project requires approval for every handoff, that rule still applies until you explicitly approve changing it.
 
-**Match the model and reasoning effort to the assignment.** The Director prefers the least expensive option likely to deliver a reliable result and escalates when evidence warrants it. Higher stakes may justify stronger reasoning or independent review; no model family is required. Host defaults and available models don’t expand approved providers, budgets or data-sharing permissions. The Director reports each assignment’s selection in the first status you see (or the final response if none), then only if it changes:
+**Match the model and reasoning effort to the assignment.** The Director prefers the least expensive option likely to deliver a reliable result and escalates when evidence warrants it. Higher stakes may justify stronger reasoning or independent review; no model family is required. Host defaults and available models don’t expand approved providers, budgets or data-sharing permissions. The Director reports session and model choices together in the first status you see for each assignment (or the final response if none), then only if they change:
 
-> Engineer — no override; authorized default, actual model/effort unverified; routine validation fix.
+> Engineer — resumed for the same validation fix; no override for routine work; authorized default, actual model/effort unverified.
+
+**Keep useful context, not stale assumptions.** The Director can reuse a live session or resume a verified one when that saves time and rework. The same Reviewer can verify fixes, but that isn’t a fresh opinion. A new independent challenge to a decision or acceptance requires a separate, fresh Reviewer, never the author, with no inherited context that compromises independence. Before replacing or retiring a session, the Director checks for unfinished work and live descendants; silence isn’t completion.
+
+**Compact only when it helps.** At a safe pause, the Director can initiate native compaction of its own or a managed delegate’s session when already authorized and supported. This doesn’t enable automation or turn manual-only commands into agent controls. After any summary, check original instructions, approvals and pending work before acting.
+
+**Keep useful lessons, not a mistake log.** A recurring failure or consequential correction might warrant a regression check or a note where the next decision happens. An authorized writer preserves the evidence and prevention step under existing approvals. Revisit the lesson on similar work and retire it when stale.
 
 **Progress updates follow events, not a timer.** Delegates report meaningful milestones and promptly flag unexpected delays, blockers or material changes to the assigning agent only, through an authorized channel. Include evidence, impact, next step or decision and a realistic ETA if known. The Director adjusts the plan and relays material changes to you. If only final returns are possible and silence would be costly, use shorter assignments. Updates don’t replace final evidence.
 

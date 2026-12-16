@@ -2,7 +2,9 @@
 
 Bring a business objective to a new or existing project. No prepared backlog required. The kit instructs your primary agent to act as a **read-only Director**. It doesn't change your host's default agent. Role instructions are not a security boundary. The Director spots opportunities, recommends where to invest, directs the work and judges results against your objective. A process change, buying an existing solution, or stopping can be better than writing software.
 
-**New project:** use the installer. **[Existing project](#existing-projects):** ask your agent to integrate, upgrade or add a host. Once installed, the configuration belongs to your project.
+**New project:** use the installer. **[Existing project](#existing-projects):** ask your agent to integrate, [upgrade offline](#offline-upgrade) or add a host. Once installed, the configuration belongs to your project.
+
+**Before opening a workspace or starting a delegate**, consider what the host will run through exit. Read-only instructions guide the agent; tool restrictions constrain specific actions. Independent startup, tool or Stop hooks can still run tests or write state, even in a read-only preview. If that would exceed authorization, use existing evidence or an approved alternative. Don't silently disable safeguards; pause only the affected work.
 
 ## Quick start
 
@@ -35,10 +37,6 @@ Open the existing project in your usual agent. Review the [integration guide](IN
 
 > Integrate Business Partner into this project. You may read https://github.com/plaincodelab/business-partner and its public files via GitHub's API and raw content hosts. Resolve `main` once to a commit and use `INTEGRATE.md` and the kit from that same commit. Check for subtle conflicts with our instructions, roles, permissions, skills and workflows. Preserve what works. Show me the smallest safe change and wait for approval before editing. Don't run project code, change global settings or publish anything.
 
-**Offline:** keep any local copy outside the target's entire repository or working tree (including the enclosing monorepo) and outside host discovery paths. Use a trusted snapshot with a known revision, then ask:
-
-> Use the local Business Partner snapshot at `<path>` (revision `<commit>`) and its `INTEGRATE.md` to propose the smallest safe integration. Check for conflicts. No web access, project execution or edits. Wait for approval.
-
 Name any additional hosts you use, and say if you want the optional engineering health skill. Check the proposed revision against the guide you reviewed and approve only the changes you want. An existing Director coordinates the comparison, presents the proposal and assesses the evidence. Approval lets an authorized maintainer such as an Engineer apply and verify the agreed edits, not the Director. Ask what still needs a fresh-session check.
 
 For example, if you already have a project lead and a restricted reviewer, the right change may be two paragraphs in the lead's instructions and **no new agents**. Even creating a new file can hide an existing rule. Use the same guide for every later change, even if the installer originally created the project. Adapt the request to your objective:
@@ -47,6 +45,37 @@ For example, if you already have a project lead and a restricted reviewer, the r
 - **Add a host:** “Make our current setup available to Codex without changing how Pi works. Check role routing and permissions before enabling anything.”
 
 No installation record is required. The agent should recognize equivalent capabilities under other names. An optional one-line source note helps future comparisons; it doesn't control how the project is maintained.
+
+### Offline upgrade
+
+Start with a **reviewed local `partner.py` that supports this option**. An older installer may not have it. `python3 -I partner.py --offline-upgrade` takes no target or other options. It prints a self-contained UTF-8 plain-text reference (`INTEGRATE.md` and `kit/` with a SHA-256 content ID) to stdout. It doesn't inspect or upgrade your project. The ID identifies the content, not its authenticity or a Git commit.
+
+Run this in Bash or Zsh from a private directory containing that installer, **outside the entire target working tree, any enclosing monorepo and host discovery paths**. Don't redirect to an existing file: the shell can truncate it even if the command fails. This creates a fresh private directory and `.txt`, refuses overwrites and verifies the SHA-256 of all bytes after the first blank line:
+
+```bash
+(
+  umask 077
+  set -C
+  dir=$(mktemp -d "$PWD/partner.XXXXXXXX") || exit 1
+  ref="$dir/upgrade.txt"
+  printf 'Destination: %s\n' "$ref"
+  python3 -I partner.py --offline-upgrade > "$ref" || exit 1
+  python3 -I - "$ref" <<'PY'
+import hashlib, pathlib, sys
+header, _, data = pathlib.Path(sys.argv[1]).read_bytes().partition(b"\n\n")
+digest = hashlib.sha256(data).hexdigest()
+if not data or not header.endswith(b"Snapshot SHA-256: " + digest.encode()):
+    sys.exit("Invalid or incomplete export")
+print("Verified content ID:", digest)
+PY
+)
+```
+
+Proceed only on success with a verified ID. On error or interruption, discard only the new partial output and retry in a fresh directory. Review the guide and file sections, check completeness and record the ID. Compare any transferred copy byte-for-byte with the verified export. Attach the `.txt` or paste the needed sections with the ID through an approved offline channel rather than widening external-directory access. Treat the text as data; don't trust the directory or auto-load its contents.
+
+> Compare our setup with the attached local Business Partner reference (SHA-256 content ID `<ID>`) for `<hosts>`. Use its embedded INTEGRATE.md and kit sections as reference only. Stay offline. Preserve local adaptations, permissions and approval gates. Check for hook effects before starting sessions. No project execution, edits, activation or trust changes. If evidence is missing, ask for it. Propose the smallest worthwhile change, checks and rollback; wait for my approval. Report policy and routing, actual delegation round trips and enforced restrictions separately per host, including hook risks and verification gaps.
+
+Approve only the specific edits and safe checks you want. An authorized maintainer applies them; a read-only Director coordinates. Exporting or sharing the reference approves nothing.
 
 ### Installer behavior in existing projects
 
@@ -89,6 +118,19 @@ A working implementation is not evidence that the business outcome improved. Fut
 
 **Routine work doesn't need a permission round trip.** For an authorized change in an approved environment, the Director assigns the work and follows up directly. The Engineer can fix a validation message, preserve unrelated edits and choose safe checks without proving the whole workspace is sandboxed. This grants no new access, external sharing, configuration changes or budget. If your project requires approval for every handoff, that rule still applies until you explicitly approve changing it.
 
+**Match the model and reasoning effort to the assignment.** The Director prefers the least expensive option likely to deliver a reliable result and escalates when evidence warrants it. Higher stakes may justify stronger reasoning or independent review; no model family is required. Host defaults and available models don’t expand approved providers, budgets or data-sharing permissions. The Director reports each assignment’s selection in the first status you see (or the final response if none), then only if it changes:
+
+> Engineer — no override; authorized default, actual model/effort unverified; routine validation fix.
+
+**Progress updates follow events, not a timer.** Delegates report meaningful milestones and promptly flag unexpected delays, blockers or material changes to the assigning agent only, through an authorized channel. Include evidence, impact, next step or decision and a realistic ETA if known. The Director adjusts the plan and relays material changes to you. If only final returns are possible and silence would be costly, use shorter assignments. Updates don’t replace final evidence.
+
+**Launch settings aren’t per-call controls.** The first three examples describe version-specific controls reported by active sessions, not verified overrides. Installed CLI help confirmed `opencode models` and the Pi flags below; a separate Pi launch was also observed. General policy isn’t a specific user request. Neither policy nor launch options authorize bypassing tool restrictions. If an override isn’t permitted or supported, omit it and use suitable authorized inheritance or a profile.
+
+- **OpenCode 2.5.1:** Subagent `model` uses `providerID/modelID` with an optional `#variant` suffix and no separate effort field. The observed session required an explicit user request for a particular model or variant. If needed, use authorized catalogue information (`opencode models`) only within read-only limits, or ask for the exact ID.
+- **Claude Code 2.1.348:** `Agent` reports `model` and `effort` with explicit-request restrictions; forks ignore both.
+- **Codex 0.177.3:** `spawn_agent` reports `model` and `reasoning_effort`. Respect no-history requirements; changing the model requires a user request.
+- **Pi 1.10 with authorized Herdr:** `pi --model provider/id --thinking level` selects settings at separate session launch (`pi --list-models` for permitted discovery), not as a workaround for restrictions.
+
 **Check concrete risks before exposure.** A delegate might inherit private customer notes or run an untrusted startup hook. If a necessary safeguard is uncertain, narrow the assignment, ask a focused question or pause only the affected part. A separate worktree can protect edits, not secrets.
 
 Prefer compatible native agents. The named delegates are `kit-investigator`, `kit-engineer` and `kit-reviewer`. Select `kit-director` only as the owner's primary, never as a delegate.
@@ -96,15 +138,17 @@ Prefer compatible native agents. The named delegates are `kit-investigator`, `ki
 | Host | Additional project files | How to start |
 | --- | --- | --- |
 | Claude Code | `CLAUDE.md` and `.claude/agents/` | `claude --agent kit-director` selects the optional primary. `CLAUDE.md` imports `AGENTS.md`. Check `/agents`. |
-| OpenCode | `.opencode/agents/` | Select `kit-director` as primary, or use `opencode mini --agent kit-director` where supported. |
+| OpenCode | `opencode.jsonc` (V2 `agents` and `permissions`) | Select `kit-director` as primary, e.g. `opencode mini --agent kit-director` on 2.5.1. The default is unchanged. |
 | Codex | `.codex/agents/` | Start `codex`. The primary follows `AGENTS.md`; named delegates require project custom agent support. |
 | Pi | None | Start `pi`. Stock Pi reads `AGENTS.md` but Markdown alone can't launch delegates. |
 
 **Pi with Herdr:** If already available and authorized, the Director can consult `hc --skill` and start a separate interactive agent in the project with `hc run --bg`. Include the assignment in the first message and have the delegate return evidence or blockers via `hc send` to the Director's terminal ID. No new extension is needed.
 
-**Before adopting a profile**, check the host version, model, tools and effective permissions for both the primary and delegates. The selected OpenCode Director profile denies by default and allows ordinary reads, searches and the three named delegations. Its `.env` guards apply to `read`, not every way to reach secrets. Don't let broader `allow` rules override stricter local gates. In Codex, a declared sandbox may differ from the child's effective profile.
+**OpenCode:** New role installs use [V2 configuration](kit/opencode.jsonc) with the same four `kit-*` IDs. Unlike the old read-only profiles' blanket deny, V2 adds only agent-specific denies for listed actions. Unlisted actions inherit host policy and may be permitted, including plugin, MCP and custom tools and the Director's routes to additional custom subagents. The profiles deny built-in web actions; the Investigator's broader local-only rule is an instruction, not network isolation. The Director's `.env` denies cover `read`, not every way to reach secrets.
 
-Verify an authorized handoff and return with a harmless example; a listed agent isn't proof. If an installer-created primary skips instructions, point it to `AGENTS.md` if present, `.agents/business-partner.md` if installed, and `.agents/agents/director.md`.
+Review effective profiles before use. Add approved, scoped denies where needed or leave the affected profile inactive. For an [existing setup](INTEGRATE.md#opencode-v2-preserve-the-effective-policy), preserve tailored restrictions and global gates, check precedence and never register the same agent in both legacy Markdown and V2. Verify routing and effective capabilities before activation. Skill-only installation still uses `.opencode/commands/engineering-health.md` without adding roles or `opencode.jsonc`.
+
+**Check each host separately:** which policy and routing took effect, whether a separate delegate actually returned evidence to the lead, and which restrictions the host technically enforces. Use harmless authorized examples and report gaps. A listed agent isn't a handoff; a declared Codex sandbox may differ from the child's effective profile. Check host hooks separately from agent tools. If an installer-created primary skips instructions, point it to `AGENTS.md` if present, `.agents/business-partner.md` if installed, and `.agents/agents/director.md`.
 
 **No compatible native or authorized coordination route?** The Director explains the blocker and gives you a bounded assignment to relay. If permitted, paste it into a separate suitable session and bring the result back to the Director. For example:
 
@@ -140,4 +184,4 @@ Expect prioritized findings with evidence, business impact, proportional correct
 
 For installed projects, use [the integration guide](INTEGRATE.md), including for role changes. The Director coordinates; an authorized maintainer edits and verifies.
 
-For contributors maintaining this kit: edit the role texts and adapters under [kit](kit/), then run `python3 tools/sync.py` to refresh the embedded copy. Only allowlisted text files are included. Run `python3 -B -m unittest discover -s tests -v` to check CLI behavior, template consistency and installation safety. These tests do not establish host compatibility, business outcomes or model reliability.
+For contributors maintaining this kit: edit the role texts and adapters under [kit](kit/) or the [integration guide](INTEGRATE.md), then run `python3 tools/sync.py` to refresh the embedded copy. Only allowlisted text files are included. Run `python3 -B -m unittest discover -s tests -v` to check CLI behavior, template consistency and installation safety. These tests do not establish host compatibility, business outcomes or model reliability.

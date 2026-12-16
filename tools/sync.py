@@ -6,11 +6,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DELEGATES = ('investigator', 'engineer', 'reviewer')
+ROLES = ('director', *DELEGATES)
 
 
 def bundle():
     paths = {
-        'core': ['AGENTS.md'] + [f'.agents/agents/{role}.md' for role in ('director', *DELEGATES)],
+        'core': ['AGENTS.md'] + [f'.agents/agents/{role}.md' for role in ROLES],
         'pi': [],
         'health': [
             f'.agents/skills/engineering-health/{name}'
@@ -22,7 +23,8 @@ def bundle():
     for host in ('claude', 'opencode', 'codex'):
         ext = 'toml' if host == 'codex' else 'md'
         paths[host] = ['CLAUDE.md'] if host == 'claude' else []
-        paths[host] += [f'.{host}/agents/kit-{role}.{ext}' for role in DELEGATES]
+        roles = DELEGATES if host == 'codex' else ROLES
+        paths[host] += [f'.{host}/agents/kit-{role}.{ext}' for role in roles]
     result = {}
     for host, names in paths.items():
         result[host] = {}

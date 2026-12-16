@@ -1,6 +1,6 @@
 ---
 name: kit-engineer
-description: Deliver a bounded technical outcome, including verification and recovery where relevant.
+description: Deliver a bounded technical outcome, including verification and recovery where relevant, or handle authorized project records and maintenance.
 tools: Read, Glob, Grep, Edit, Write, Bash
 ---
 

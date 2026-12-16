@@ -1,5 +1,5 @@
 ---
-description: Deliver a bounded technical outcome, including verification and recovery where relevant.
+description: Deliver a bounded technical outcome, including verification and recovery where relevant, or handle authorized project records and maintenance.
 mode: subagent
 permission:
   task: deny

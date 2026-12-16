@@ -42,6 +42,8 @@ class InstallerTests(unittest.TestCase):
             names.add(Path('.agents/agents') / (role + '.md'))
         if 'claude' in hosts:
             names.add(Path('CLAUDE.md'))
+        for host in set(hosts) & {'claude', 'opencode'}:
+            names.add(Path('.' + host) / 'agents/kit-director.md')
         for host in set(hosts) - {'pi'}:
             ext = '.toml' if host == 'codex' else '.md'
             for role in ('investigator', 'engineer', 'reviewer'):
@@ -62,8 +64,48 @@ class InstallerTests(unittest.TestCase):
                 choice = ','.join(hosts) or 'core'
                 with self.subTest(choice=choice):
                     target = self.base / choice
-                    self.cli(target, '--agents', choice, '--yes')
+                    text = self.cli(target, '--agents', choice, '--yes')
                     self.verify_install(target, hosts)
+                    self.assertEqual('claude --agent kit-director' in text, 'claude' in hosts)
+                    self.assertEqual('select kit-director as primary' in text, 'opencode' in hosts)
+
+    def test_primary_tool_limits_and_role_routing(self):
+        # Check the shipped policy, not just equality with the source templates.
+        expected = {
+            'claude': [
+                'name: kit-director',
+                'tools: Read, Glob, Grep, Agent(kit-investigator, kit-engineer, kit-reviewer)',
+            ],
+            'opencode': [
+                'mode: primary', 'permission:', '  "*": deny',
+                '  read:', '    "*": allow', '    "*.env": deny', '    "*.env.*": deny',
+                '  glob: allow', '  grep: allow',
+                '  task:', '    "*": deny', '    kit-investigator: allow',
+                '    kit-engineer: allow', '    kit-reviewer: allow',
+            ],
+        }
+        self.cli(self.target, '--agents', 'all', '--yes')
+        for host, policy in expected.items():
+            with self.subTest(host=host):
+                path = self.target / f'.{host}/agents/kit-director.md'
+                start, header, body = path.read_text(encoding='utf-8').split('---\n', 2)
+                self.assertEqual(start, '')
+                self.assertIn('description: ', header)
+                self.assertEqual([line for line in header.splitlines()
+                                  if not line.startswith('description: ')], policy)
+                guard, primary = body.split('.agents/agents/director.md')
+                self.assertIn('AGENTS.md', guard)
+                self.assertIn('subagent', guard)
+                self.assertIn('delegated assignment', guard)
+                self.assertIn('do not act as Director or delegate further', guard)
+                for name in ('kit-investigator', 'kit-engineer', 'kit-reviewer'):
+                    self.assertIn(name, primary)
+
+    def test_skill_only_in_new_folder_omits_primary_and_launch_advice(self):
+        text = self.cli(self.target, '--agents', 'all', '--skill-only', '--yes')
+        self.assertNotIn('kit-director', text)
+        self.assertFalse(any(self.target.glob('.*/agents/kit-*')))
+        self.assertTrue((self.target / '.agents/skills/engineering-health/SKILL.md').is_file())
 
     def test_opt_in_health_and_command_routing(self):
         for host in (*HOSTS, 'core', 'all'):

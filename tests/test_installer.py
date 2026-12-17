@@ -39,7 +39,7 @@ class InstallerTests(unittest.TestCase):
 
     def verify_install(self, target, hosts, health=False):
         names = {Path('AGENTS.md'), Path('.agents/operating-agreement.md')}
-        for role in ('director', 'investigator', 'engineer', 'reviewer'):
+        for role in ('director', 'investigator', 'engineer', 'reviewer', 'verifier'):
             names.add(Path('.agents/agents') / (role + '.md'))
         names.update(p.relative_to(KIT) for p in (KIT / '.agents/skills/delivery').rglob('*.md'))
         if 'claude' in hosts:
@@ -49,7 +49,7 @@ class InstallerTests(unittest.TestCase):
             names.add(Path('opencode.jsonc'))
         for host in set(hosts) & {'claude', 'codex'}:
             ext = '.toml' if host == 'codex' else '.md'
-            for role in ('investigator', 'engineer', 'reviewer'):
+            for role in ('investigator', 'engineer', 'reviewer', 'verifier'):
                 names.add(Path('.' + host) / 'agents' / ('kit-' + role + ext))
         if health:
             skill = Path('.agents/skills/engineering-health')
@@ -118,7 +118,7 @@ class InstallerTests(unittest.TestCase):
         self.assertIn('description: ', header)
         self.assertEqual([line for line in header.splitlines() if not line.startswith('description: ')], [
             'name: kit-director',
-            'tools: Read, Glob, Grep, Agent(kit-investigator, kit-engineer, kit-reviewer), CronCreate, CronList, CronDelete, ScheduleWakeup',
+            'tools: Read, Glob, Grep, Agent(kit-investigator, kit-engineer, kit-reviewer, kit-verifier), CronCreate, CronList, CronDelete, ScheduleWakeup',
         ])
         guard, primary = body.split('.agents/agents/director.md')
         self.assertIn('AGENTS.md', guard)

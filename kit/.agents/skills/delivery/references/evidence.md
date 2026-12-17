@@ -22,7 +22,7 @@ Don't create follow-ups for minor observations or list findings for completeness
 
 Label evidence as independent (gathered by someone other than the author), author-supplied or unverified. Independent of the author doesn't mean independent of a shared environment.
 
-"Read-only" Git can write or run code: `--output` writes files; repository config can run external diff, textconv, fsmonitor, pager, merge-driver and clean-filter programs; `fetch` and `merge-tree --write-tree` write to the repository. Compare commits rather than the working tree, and treat repository config as trusted only if only trusted writers can change it. Where your host permits Git, prefer `git --no-pager -c core.fsmonitor=false diff --no-ext-diff --no-textconv` and `GIT_OPTIONAL_LOCKS=0`. Check mergeability without writing to the repository (merge drivers still run):
+"Read-only" Git can write or run code: `--output` writes files; repository config can run external diff, textconv, fsmonitor, pager, merge-driver and clean-filter programs; `fetch` and `merge-tree --write-tree` write to the repository. Compare commits rather than the working tree, and treat repository config as trusted only if only trusted writers can change it. Run Git from the project root; some hosts don't treat `git -C <path>` as read-only. Where your host permits Git, prefer `git --no-pager -c core.fsmonitor=false diff --no-ext-diff --no-textconv` and `GIT_OPTIONAL_LOCKS=0`. Check mergeability without writing to the repository (merge drivers still run):
 
 ```sh
 GIT_OPTIONAL_LOCKS=0 GIT_OBJECT_DIRECTORY="$(mktemp -d)" \

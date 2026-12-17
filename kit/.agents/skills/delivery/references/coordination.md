@@ -47,7 +47,15 @@ A fresh session cannot assume it receives results addressed to its predecessor. 
 - Decisions made, including defaults the owner may override; evidence and unresolved risks.
 - The next safe action.
 
-To recover: read the handoff and the record, then verify against sources (branches, pull requests, sessions, terminals). Collect results from the original launcher where the host only returns them there: reattach or resume that session if supported, read the delegate's terminal or transcript, or check the artifacts it was asked to produce. Never assume a session stopped because it is idle or unreachable. Never replay an operation whose outcome is uncertain (a push, merge, migration, message or payment): first establish whether it happened.
+To recover: read the handoff and the record, then verify against sources (branches, pull requests, sessions, terminals). Collect results from the original launcher where the host only returns them there: reattach or resume that session if supported, read the delegate's terminal or transcript, or check the artifacts it was asked to produce. Never assume a session stopped because it is idle or unreachable.
+
+Before reassigning work whose owner may still be running, establish whether it can still write:
+
+- **Claude Code:** a background subagent belongs to the session that launched it. Ask the owner whether that session is still open, and look for recent writes in the area. Its transcript may remain readable afterwards. Other hosts: unverified; check the same way.
+- **Pi with Herdr:** `hc ls` shows live terminals; `hc read <id>` shows what each is doing.
+- If you can't tell, wait a bounded time for new writes. Then the Director's assignment explicitly transfers the claim, and the new Engineer snapshots the previous owner's uncommitted work without touching its worktree: `git branch rescue/<area> "$(git stash create)"`, plus a copy of any untracked files it needs. New work continues in a separate worktree. Record the takeover.
+
+Never replay an operation whose outcome is uncertain (a push, merge, migration, message or payment): first establish whether it happened.
 
 ## Unattended runs
 

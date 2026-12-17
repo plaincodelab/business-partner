@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / 'kit'
 SCRIPT = ROOT / 'partner.py'
 HOSTS = ('pi', 'claude', 'opencode', 'codex')
+AGREEMENT = Path('.agents/operating-agreement.md')
 
 
 class InstallerTests(unittest.TestCase):
@@ -37,7 +38,7 @@ class InstallerTests(unittest.TestCase):
         file.chmod(0o700)
 
     def verify_install(self, target, hosts, health=False):
-        names = {Path('AGENTS.md')}
+        names = {Path('AGENTS.md'), Path('.agents/operating-agreement.md')}
         for role in ('director', 'investigator', 'engineer', 'reviewer'):
             names.add(Path('.agents/agents') / (role + '.md'))
         if 'claude' in hosts:
@@ -56,8 +57,44 @@ class InstallerTests(unittest.TestCase):
             for host in set(hosts) & {'claude', 'opencode'}:
                 names.add(Path('.' + host) / 'commands/engineering-health.md')
         self.assertEqual(names, {p.relative_to(target) for p in target.rglob('*') if p.is_file()})
-        for rel in names:
+        for rel in names - {AGREEMENT}:
             self.assertEqual((target / rel).read_bytes(), (KIT / rel).read_bytes(), rel)
+        return self.agreement_mode(target)
+
+    def agreement_mode(self, target):
+        # Only the mode line may differ from the template.
+        installed = (target / AGREEMENT).read_text(encoding='utf-8').splitlines()
+        template = (KIT / AGREEMENT).read_text(encoding='utf-8').splitlines()
+        self.assertEqual(len(installed), len(template))
+        changed = [(a, b) for a, b in zip(installed, template) if a != b]
+        self.assertLessEqual(len(changed), 1)
+        if not changed:
+            return 'default'
+        line, original = changed[0]
+        self.assertEqual(original, 'Delivery autonomy: supervised (default; no Owner choice recorded)')
+        self.assertRegex(line, r'^Delivery autonomy: (supervised|autonomous) '
+                               r'\(chosen by the Owner in the installer, \d{4}-\d\d-\d\d\)$')
+        return line.split()[2]
+
+    def test_autonomy_choice(self):
+        cases = [(('--yes',), '', 'default'), (('--autonomy', 'autonomous', '--yes'), '', 'autonomous'),
+                 ((), '\n\ny\n', 'supervised'), ((), '\n2\ny\n', 'autonomous'),
+                 ((), '\nmaybe\nautonomous\ny\n', 'autonomous')]
+        for number, (flags, answers, mode) in enumerate(cases):
+            with self.subTest(flags=flags, answers=answers):
+                target = self.base / f'autonomy-{number}'
+                text = self.cli(target, '--agents', 'pi', *flags, answers=answers)
+                # Interactive runs accept the default skill; --yes omits it.
+                self.assertEqual(self.verify_install(target, ('pi',), health=bool(answers)), mode)
+                self.assertIn('Delivery autonomy: ' + ('supervised' if mode == 'default' else mode), text)
+                self.assertIn(str(AGREEMENT), text)
+        preview = self.cli(self.target, '--agents', 'pi', '--autonomy', 'autonomous', '--dry-run')
+        self.assertIn('Delivery autonomy: autonomous', preview)
+        self.assertFalse(self.target.exists())
+        self.cli(self.base / 'skill', '--skill-only', '--agents', 'pi', '--autonomy', 'autonomous',
+                 '--yes', success=False)
+        self.assertFalse((self.base / 'skill').exists())
+        self.cli(self.target, '--agents', 'pi', '--autonomy', 'reckless', '--yes', success=False)
 
     def test_every_combination(self):
         for n in range(5):
@@ -132,7 +169,7 @@ class InstallerTests(unittest.TestCase):
         self.assertNotIn('.claude/commands/', preview)
         self.assertIn('references/ui-ux.md', preview)
         self.assertFalse(self.target.exists())
-        cancelled = self.cli(*options, answers='n\n')
+        cancelled = self.cli(*options, answers='\nn\n')
         self.assertLess(cancelled.index('Warning: OpenCode V2'), cancelled.index('Create these files?'))
         self.assertFalse(self.target.exists())
 
@@ -140,7 +177,7 @@ class InstallerTests(unittest.TestCase):
         self.fake_cli('codex')
         self.fake_cli('pi')
         (self.bin / 'claude').touch()  # Not executable.
-        text = self.cli(answers='new workspace\n\n\ny\n')
+        text = self.cli(answers='new workspace\n\n\n\ny\n')
         self.assertIn('pi, codex', text)
         self.assertIn('Engineering health: included (manual)', text)
         self.assertFalse((self.base / 'called').exists())
@@ -148,25 +185,25 @@ class InstallerTests(unittest.TestCase):
 
     def test_override_detected(self):
         self.fake_cli('claude')
-        self.cli(self.target, answers='opencode, PI,pi\nn\nyes\n')
+        self.cli(self.target, answers='opencode, PI,pi\nn\n\nyes\n')
         self.verify_install(self.target, ('opencode', 'pi'))
 
     def test_no_cli_default(self):
-        self.cli(self.target, answers='\n\ny\n')
+        self.cli(self.target, answers='\n\n\ny\n')
         self.verify_install(self.target, (), health=True)
 
     def test_interactive_health_choice(self):
         for choice, include in [('yes', True), ('N', False), ('invalid\nno', False)]:
             with self.subTest(choice=choice):
                 target = self.base / choice.splitlines()[0]
-                text = self.cli(target, '--agents', 'all', answers=choice + '\ny\n')
+                text = self.cli(target, '--agents', 'all', answers=choice + '\n\ny\n')
                 self.assertIn('[Y/n]', text)
                 self.verify_install(target, HOSTS, health=include)
 
     def test_explicit_choices_skip_question(self):
         for flag, include in [('--engineering-health', True), ('--no-engineering-health', False)]:
             target = self.base / ('with' if include else 'without')
-            text = self.cli(target, '--agents', 'all', flag, answers='y\n')
+            text = self.cli(target, '--agents', 'all', flag, answers='\ny\n')
             self.assertNotIn('[Y/n]', text)
             self.verify_install(target, HOSTS, health=include)
         self.cli(self.target, '--agents', 'pi', '--engineering-health',
@@ -184,9 +221,9 @@ class InstallerTests(unittest.TestCase):
         self.assertIn('.claude/agents/kit-reviewer.md', text)
         self.assertFalse(self.target.exists())
         self.assertNotIn('skills/engineering-health', text)
-        self.cli(self.target, '--agents', 'all', answers='\n\n')
+        self.cli(self.target, '--agents', 'all', answers='\n\n\n')
         self.assertFalse(self.target.exists())
-        self.cli(self.target, '--agents', 'all', answers='y\n', success=False)  # EOF at final consent
+        self.cli(self.target, '--agents', 'all', answers='y\n\n', success=False)  # EOF at final consent
         self.assertFalse(self.target.exists())
         self.cli(self.target, '--agents', 'pi', success=False)  # EOF
         self.assertFalse(self.target.exists())

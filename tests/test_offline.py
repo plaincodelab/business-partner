@@ -8,17 +8,9 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DELEGATES = ('investigator', 'engineer', 'reviewer')
-ROLES = ('director', *DELEGATES)
-SOURCES = {
-    'INTEGRATE.md', 'kit/AGENTS.md', 'kit/CLAUDE.md', 'kit/opencode.jsonc',
-    *(f'kit/.agents/agents/{role}.md' for role in ROLES),
-    *(f'kit/.claude/agents/kit-{role}.md' for role in ROLES),
-    *(f'kit/.codex/agents/kit-{role}.toml' for role in DELEGATES),
-    *(f'kit/.{host}/commands/engineering-health.md' for host in ('claude', 'opencode')),
-    *(f'kit/.agents/skills/engineering-health/{name}' for name in (
-        'SKILL.md', 'agents/openai.yaml', 'references/system.md', 'references/ui-ux.md')),
-}
+# Every kit file must ship, so the installer can't drift from its source.
+SOURCES = {'INTEGRATE.md', *(str(p.relative_to(ROOT)) for p in (ROOT / 'kit').rglob('*')
+                            if p.is_file() and p.name != '.DS_Store')}
 
 
 class OfflineTests(unittest.TestCase):

@@ -16,7 +16,7 @@ python3 -I <(curl -fsSL https://raw.githubusercontent.com/plaincodelab/business-
 
 This runs the [installer](partner.py) directly from `main` while keeping the terminal available for prompts. Use it only if you trust the source. A failed download may not make Python exit with an error. For a reproducible install, download `partner.py` from a specific commit, inspect it and run `python3 -I partner.py`.
 
-Choose a new or empty project root (a real `.git` directory is fine). Don't select an empty subfolder inside an existing project. Select the hosts, choose whether to include the [engineering health skill](#optional-engineering-health-review), then confirm the preview with `y`. Press Enter at the skill prompt to include it or `n` to skip. Installing it does not run a review. The installer **detects executable names on PATH**, not login status, feature support, shell aliases or IDE integrations. Press Enter to select the detected hosts. You can instead enter `pi,claude`, `all`, or `core` for shared roles only. No detected CLI? You can still prepare a workspace.
+Choose a new or empty project root (a real `.git` directory is fine). Don't select an empty subfolder inside an existing project. Select the hosts, choose whether to include the [engineering health skill](#optional-engineering-health-review), choose [delivery autonomy](#delivery-autonomy), then confirm the preview with `y`. Press Enter at the skill prompt to include it or `n` to skip. Installing it does not run a review. The installer **detects executable names on PATH**, not login status, feature support, shell aliases or IDE integrations. Press Enter to select the detected hosts. You can instead enter `pi,claude`, `all`, or `core` for shared roles only. No detected CLI? You can still prepare a workspace.
 
 The installer works offline once downloaded. It doesn't install or run agents, change global settings, create a Git repository, fetch templates or require administrator access. It creates files only, never overwriting or merging existing ones. Use a trusted, private destination without concurrent writers. Writes are not transactional; inspect partial files if interrupted.
 
@@ -24,10 +24,19 @@ For explicit selections, append flags to the quick-start command or use a local 
 
 ```sh
 python3 -I partner.py ./my-business --agents detected --engineering-health --dry-run
-python3 -I partner.py ./my-business --agents detected --engineering-health --yes
+python3 -I partner.py ./my-business --agents detected --engineering-health --autonomy autonomous --yes
 ```
 
-`--yes` requires both a folder and `--agents`. `--dry-run` never writes the workspace. If running from a checkout of this kit, choose the actual project as the target, not the kit itself.
+`--yes` requires both a folder and `--agents`; without `--autonomy` it keeps the unrecorded supervised default. `--dry-run` never writes the workspace. If running from a checkout of this kit, choose the actual project as the target, not the kit itself.
+
+### Delivery autonomy
+
+The installer records your standing delivery authority in `.agents/operating-agreement.md`, which every role reads:
+
+- **Supervised** (default): you approve each commit, push, pull request and merge.
+- **Autonomous:** agents may commit, push, open pull requests and merge into the default branch in this repository once required checks pass and a reviewer other than the author accepts the exact change.
+
+Both modes reserve spending, deployment, access and permission changes, contacting people, destructive actions and changes to the agreement itself for you. Edit the file to narrow scope or add standing rules. Agents may improve project knowledge but can't expand their own authority: an edit that grants permissions or weakens a restriction needs your approval traceable outside the change itself, and the Director reports such changes to you. The agreement is guidance to agents; host permission prompts and branch protection still apply.
 
 ## Existing projects
 

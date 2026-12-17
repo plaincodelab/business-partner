@@ -1,6 +1,6 @@
 # Operating agreement
 
-The Owner's standing authority for delivery in this project. Every role reads it before consequential delivery steps. Only the Owner changes it (see governing instructions in `AGENTS.md`). Stricter project rules, branch protection and host permission prompts still apply.
+The Owner's standing authority for delivery in this project. Every role reads it before consequential delivery steps. Changes need the Owner's traceable authorization (see governing instructions in `AGENTS.md`). Stricter project rules, branch protection and host permission prompts still apply.
 
 Delivery autonomy: supervised (default; no Owner choice recorded)
 

@@ -45,5 +45,6 @@ Before building gate tooling, compare delivery-infrastructure changes with produ
 - **Keep create, rename and cleanup compatible.** If tooling keys on names or paths, don't rename behind it: use the tool, or update both together.
 - **Verify identity before acting:** path, branch, HEAD and `git worktree list`. Don't trust a name or a remembered path.
 - **Preserve work:** check for dirty, untracked, stashed or unmerged changes before removing, resetting or switching. Report anything unexpected; don't discard it.
-- **Never delete a worktree or branch merely because an assignment appears finished.** Confirm it is merged or abandoned with the owner of the work first.
+- **Cleanup is part of done.** Once a topic is merged, or abandoned by its owner, remove its worktree, local branch, remote branch and claim. First confirm that nothing uncommitted or unmerged remains: `git status` is clean, and the branch is in the default branch's history or, after a squash merge, its head equals the merged pull request's head. Where the platform supports it, deleting merged head branches automatically handles the remote side.
+- **Never delete a worktree or branch merely because an assignment appears finished.** Verify as above; if it is dirty, unmerged or owned by someone else, keep it and report it.
 - A worktree separates edits, not data, credentials or side effects. It is never a security boundary.

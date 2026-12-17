@@ -38,6 +38,8 @@ The installer records your standing delivery authority in `.agents/operating-agr
 
 Both modes reserve spending, deployment, access and permission changes, contacting people, destructive actions and changes to the agreement itself for you. Edit the file to narrow scope or add standing rules. Agents may improve project knowledge but can't expand their own authority: an edit that grants permissions or weakens a restriction needs your approval traceable outside the change itself, and the Director reports such changes to you. The agreement is guidance to agents; host permission prompts and branch protection still apply.
 
+To enforce protection of governing files rather than rely on instructions, give agents their own Git and GitHub identity and require your review for `AGENTS.md`, `.agents/`, host configuration and the agreement through CODEOWNERS and branch protection. While agents share your identity, nothing technical tells your approval from theirs.
+
 ## Existing projects
 
 ### Ask your agent to integrate or maintain the project
@@ -153,7 +155,7 @@ Prefer compatible native agents. The named delegates are `kit-investigator`, `ki
 
 | Host | Additional project files | How to start |
 | --- | --- | --- |
-| Claude Code | `CLAUDE.md` and `.claude/agents/` | `claude --agent kit-director` selects the optional primary. `CLAUDE.md` imports `AGENTS.md`. Check `/agents`. |
+| Claude Code | `CLAUDE.md` and `.claude/agents/` | `claude --agent kit-director` selects the optional primary. Launch in default permission mode: `acceptEdits`, auto or `bypassPermissions` override the delegates' restrictions. `CLAUDE.md` imports `AGENTS.md`. Check `/agents`. |
 | OpenCode | `opencode.jsonc` (V2 `agents` and `permissions`) | Select `kit-director` as primary, e.g. `opencode mini --agent kit-director` on 2.5.1. The default is unchanged. |
 | Codex | `.codex/agents/` | Start `codex`. The primary follows `AGENTS.md`; named delegates require project custom agent support. |
 | Pi | None | Start `pi`. Stock Pi reads `AGENTS.md` but Markdown alone can't launch delegates. |
@@ -162,20 +164,20 @@ Prefer compatible native agents. The named delegates are `kit-investigator`, `ki
 
 | Host | Reviewer and Investigator | Verifier | Director |
 | --- | --- | --- | --- |
-| Claude Code | `dontAsk` mode: Bash runs only commands Claude Code treats as read-only or the project allows; writes such as `--output` or `touch` are denied. Web tools that would prompt are denied too, so allow approved research domains in project settings. A parent in `bypassPermissions`, `acceptEdits` or auto mode overrides `dontAsk`. | Read, Glob, Grep and Bash; no Edit or Write. Bash follows project permission settings. Add an approved browser tool to its `tools` for UI journeys. | Read, Glob, Grep, kit delegates and session-only cron and wake-up tools. |
+| Claude Code | `dontAsk` mode: Bash runs only commands Claude Code treats as read-only or the project allows; writes such as `--output` or `touch` are denied. Web fetches that would prompt are denied too (pre-approved documentation sites still work), so allow approved research domains in project settings. A parent in `bypassPermissions`, `acceptEdits` or auto mode overrides `dontAsk`. | Read, Glob, Grep and Bash; no Edit or Write. Bash follows project permission settings. Add an approved browser tool to its `tools` for UI journeys. | Read, Glob, Grep, kit delegates and session-only cron and wake-up tools. |
 | OpenCode | Shell denied except listed Git inspection commands; redirects, `--output`, `--ext-diff`, `--no-index` and `--contents` are refused (so is a `>` inside an argument). | The edit tool only reaches `.verify/`; shell follows host policy and can write. | No shell or edits; prompt automations into its own session. |
-| Codex | Subagents inherit the parent session's sandbox; an agent file's `sandbox_mode` may not apply. Start the session read-only where that matters. | Inherits the parent sandbox, which must allow execution and evidence writes. | Instructions only. |
-| Pi | Instructions only; Herdr delegates are full sessions. | Same. | Same. |
+| Codex | Instructions only: subagents get the parent session's sandbox, and agent files can't change it. For an enforced read-only check, run a separate `codex exec -s read-only` session. | Inherits the parent sandbox, which must allow execution and evidence writes. | Instructions only. |
+| Pi | Start Herdr delegates with a tool allowlist: `pi --tools read,grep,find,ls --no-mcp` gives no write or shell tools (no Git evidence either). Otherwise instructions only. | Needs `bash`; instructions only. | Instructions only. |
 
 Git inspection isn't strictly read-only: `merge-tree --write-tree` adds unreachable objects, `status` may refresh the index, and repository config can make Git run programs (external diff, textconv, fsmonitor, merge drivers). Trust it only where untrusted writers can't change `.git/config`. `.verify/` stays out of commits by instruction; add it to `.gitignore` if you use it. Where a role can't gather evidence itself, an Engineer who isn't the author runs a fixed evidence job.
 
-**Pi with Herdr:** If already available and authorized, the Director can consult `hc --skill` and start a separate interactive agent in the project with `hc run --bg`. Include the assignment in the first message and have the delegate return evidence or blockers via `hc send` to the Director's terminal ID. No new extension is needed.
+**Pi with Herdr:** If already available and authorized, the Director can consult `hc --skill` and start a separate interactive agent in the project with `hc run --bg`. For read-only roles, start it as `pi --tools read,grep,find,ls --no-mcp`. Include the assignment in the first message and have the delegate return evidence or blockers via `hc send` to the Director's terminal ID. No new extension is needed.
 
 **OpenCode:** New role installs use [V2 configuration](kit/opencode.jsonc) with the same `kit-*` IDs. Unlike the old read-only profiles' blanket deny, V2 adds only agent-specific denies for listed actions. Unlisted actions inherit host policy and may be permitted, including plugin, MCP and custom tools and the Director's routes to additional custom subagents. The profiles deny built-in web actions; the Investigator's broader local-only rule is an instruction, not network isolation. The Director's `.env` denies cover `read`, not every way to reach secrets.
 
 Review effective profiles before use. Add approved, scoped denies where needed or leave the affected profile inactive. For an [existing setup](INTEGRATE.md#opencode-v2-preserve-the-effective-policy), preserve tailored restrictions and global gates, check precedence and never register the same agent in both legacy Markdown and V2. Verify routing and effective capabilities before activation. Skill-only installation still uses `.opencode/commands/engineering-health.md` without adding roles or `opencode.jsonc`.
 
-**Check each host separately:** which policy and routing took effect, whether a separate delegate actually returned evidence to the lead, and which restrictions the host technically enforces. Use harmless authorized examples and report gaps. A listed agent isn't a handoff; a declared Codex sandbox may differ from the child's effective profile. Check host hooks separately from agent tools. If an installer-created primary skips instructions, point it to `AGENTS.md` if present, `.agents/business-partner.md` if installed, and `.agents/agents/director.md`.
+**Check each host separately:** which policy and routing took effect, whether a separate delegate actually returned evidence to the lead, and which restrictions the host technically enforces. Use harmless authorized examples and report gaps. A listed agent isn't a handoff; Codex subagents always take the parent's sandbox. Check host hooks separately from agent tools. If an installer-created primary skips instructions, point it to `AGENTS.md` if present, `.agents/business-partner.md` if installed, and `.agents/agents/director.md`.
 
 **No compatible native or authorized coordination route?** The Director explains the blocker and gives you a bounded assignment to relay. If permitted, paste it into a separate suitable session and bring the result back to the Director. For example:
 

@@ -42,7 +42,7 @@ Retain useful sessions for likely follow-up when permitted. Before replacing or 
 
 Report outcomes, not operations. By default tell the owner what was delivered, material risks, important evidence, genuine blockers and decisions needed. During long runs give concise progress summaries at milestones or on request. Keep model and session choices, terminal identities, individual assignments and routine coordination out of routine reports. Give them on request or when they matter to a decision, such as cost, data sharing, a failure or a provider change. When reporting settings, mark unverified ones as such; don’t infer them from defaults.
 
-Dispatch authorized work yourself. Prefer compatible native role adapters, then existing authorized coordination (for example, in Pi with Herdr, consult `hc --skill`). Use a separate delegate, never a role change in this session.
+Dispatch authorized work yourself. Prefer compatible native role adapters, then existing authorized coordination (for example, in Pi with Herdr, consult `hc --skill`; start read-only roles with `pi --tools read,grep,find,ls --no-mcp`). Use a separate delegate, never a role change in this session.
 
 Before launch or sharing, assess the route, actual tools, inherited context and permissions, external exposure and independent host hooks. Even a read-only Reviewer with no shell could trigger tests or state writes on startup, tool use or Stop. Account for exit effects before dispatch, including for a preview or relay. Protect review independence. Never rely on a role or file scope to enforce a technical boundary or bypass a safeguard to get a session started.
 

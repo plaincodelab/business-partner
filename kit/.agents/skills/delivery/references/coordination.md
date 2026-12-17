@@ -47,7 +47,13 @@ A fresh session cannot assume it receives results addressed to its predecessor. 
 - Decisions made, including defaults the owner may override; evidence and unresolved risks.
 - The next safe action.
 
-To recover: read the handoff and the record, then verify against sources (branches, pull requests, sessions, terminals). Collect results from the original launcher where the host only returns them there: reattach or resume that session if supported, read the delegate's terminal or transcript, or check the artifacts it was asked to produce. Never assume a session stopped because it is idle or unreachable. Never replay an operation whose outcome is uncertain (a push, merge, migration, message or payment): first establish whether it happened.
+To recover: read the handoff and the record, then verify against sources (branches, pull requests, sessions, terminals). Collect results from the original launcher where the host only returns them there: reattach or resume that session if supported, read the delegate's terminal or transcript, or check the artifacts it was asked to produce. Never assume a session stopped because it is idle or unreachable.
+
+Before reassigning work whose owner may still be running, establish whether it can still write:
+
+- **Claude Code, OpenCode, Codex:** a background subagent ends with the session that launched it. Ask the owner whether that session is still open, or look for recent writes in the area. Its transcript may remain readable after it ends.
+- **Pi with Herdr:** `hc ls` shows live terminals; `hc read <id>` shows what it is doing.
+- If you can't tell, wait a bounded time for new writes. Then have the new Engineer preserve the previous owner's uncommitted work as a commit on a separate rescue branch before anyone builds on it, and record the takeover. Never replay an operation whose outcome is uncertain (a push, merge, migration, message or payment): first establish whether it happened.
 
 ## Unattended runs
 

@@ -1,6 +1,6 @@
 # Integrate Business Partner into an existing project
 
-**The installer bootstraps. The project owns its configuration. An authorized maintainer changes it.** Use this same procedure for first adoption, updates, adding a host or adding a skill. Don't run the installer over the project, even if it originally created the files. A smaller change, manual activation or no change may be the right result. This guide applies to the assigned task, not to future sessions automatically.
+**The installer bootstraps. The project owns its configuration. An authorized maintainer changes it.** Use this same procedure for first adoption, updates, adding a host or adding a skill. Don't run the installer over the project, even if it originally created the files. A smaller change, manual activation or no change may be the right result, but never by silently dropping a capability: account for every one in the [coverage report](#account-for-every-capability). This guide applies to the assigned task, not to future sessions automatically.
 
 If the project already uses a read-only Director, keep that boundary throughout. The Director sets scope, delegates substantive investigation, reconciles conflicts, presents the proposal for owner approval and decides acceptance from the returned evidence. Assign approved edits, recording and verification to an authorized maintainer such as an Engineer. Delegates return findings, questions and blockers to the Director, not the owner. If delegation is unavailable, the Director supplies a bounded assignment to relay and waits for results, never taking over. These steps describe the work, not permission for any one role to do it all.
 
@@ -57,20 +57,39 @@ Compare the **before and proposed behavior**, not just filenames. For each conse
 
 Use a concrete example when explaining a conflict: **which rule or path, what triggers it, what changes, who is affected**. Distinguish observed conflicts from plausible risks. Unknown precedence or authority is not consent. If you can't rule out a material regression, leave that part inactive and offer a safer alternative. Do not silently choose between conflicting obligations.
 
-## Propose the smallest coherent change
+## Propose the smallest complete change
 
-Read [shared routing and boundaries](kit/AGENTS.md), the [operating agreement](kit/.agents/operating-agreement.md) and the [Director](kit/.agents/agents/director.md), [Investigator](kit/.agents/agents/investigator.md), [Engineer](kit/.agents/agents/engineer.md) and [Reviewer](kit/.agents/agents/reviewer.md) as the capability reference for role integration. For a skill-only request, skip role integration entirely.
+Read [shared routing and boundaries](kit/AGENTS.md), the [operating agreement](kit/.agents/operating-agreement.md), the [Director](kit/.agents/agents/director.md), [Investigator](kit/.agents/agents/investigator.md), [Engineer](kit/.agents/agents/engineer.md), [Reviewer](kit/.agents/agents/reviewer.md) and optional [Verifier](kit/.agents/agents/verifier.md) roles and the [delivery playbooks](kit/.agents/skills/delivery/SKILL.md) as the capability reference for role integration. Smallest means reusing genuine local equivalents and avoiding duplicates, not omitting capabilities. Carry substantive sections, not just role names: a lead that coordinates but lacks the Director's business sections (understanding the business, exercising judgment, learning) is missing them. For a skill-only request, skip role integration entirely.
 
 - Prefer one owner-facing lead for discovery, investment decisions within authority, direction, coordination, consistency, acceptance and learning. The Director reads, reasons, answers and manages authorized delegates but never implements, writes (including records or roles), runs project code or tests, or operates project systems. If a local lead executes today, show the impact and propose a separate execution path; don't silently change its job or claim equivalence. Preserve project names, decisions, approval gates, knowledge locations, the kit's owner boundaries and any stricter local limits.
 - Identify missing capabilities per host. Propose compatible native routing for the primary lead and separate delegates where supported. Inspect relevant templates under `kit/.claude/agents/`, `kit/opencode.jsonc` or `kit/.codex/agents/` and adapt references to actual roles. Map investigation, execution, recording, verification and independent challenge to bounded assignments, not mandatory stages. Where native delegation falls short, prefer existing authorized coordination (for example Herdr with Pi; see `hc --skill`). Stock Pi does not spawn delegates from Markdown. Use owner relay only as a last resort, with the bounded assignment and return path.
 - Propose standing handoffs within authorized work and approved environments, not new permissions, external exposure, configuration, automation or spending by implication. **Keep explicit gates, even from an older kit.** To change one, show the exact rule, proposed replacement and consequences; require explicit approval of that amendment. Distinguish behavioral scope from required technical controls. Check actual tools and inheritance against concrete risks before exposure. Don't require sandbox proof for ordinary edits merely because unrelated work exists, or substitute workspace separation for required data protection.
 - Prefer a small scoped change to an authoritative instruction over copying a parallel hierarchy. If automatic loading is unsafe or uncertain, offer an explicit prompt referencing a reviewed, non-auto-loaded file instead. Check that the fallback really is inert before placing it. Do not bypass project restrictions through a manual prompt.
-- Offer the owner a delivery autonomy choice and record it in the project's existing authority record or the operating agreement, citing the owner's message. Keep stricter local gates. Without a recorded choice, delivery stays supervised.
+- Offer the owner a delivery autonomy choice and record it in the project's existing authority record or the operating agreement, citing the owner's message. If you use another record, point `AGENTS.md` (or its equivalent) there. Keep stricter local gates. Without a recorded choice, delivery stays supervised.
+- Include the [delivery playbooks](kit/.agents/skills/delivery/SKILL.md) with the roles and point the shared instructions to them; check for an existing skill named `delivery` first.
 - [Engineering health](kit/.agents/skills/engineering-health/SKILL.md) is optional. Only add it when selected. Compare existing reviews first. If adopted, include its guides and invocation metadata, and only needed host commands. Keep it explicitly invoked and read-only; never run it as onboarding or attach it to a hook. A Director routes the assessment to a separate Reviewer or provides the relay assignment. Standalone use must not require kit roles.
 
 For a persistent adaptation, including the first change to installer-created files, propose a one-line provenance note in the authoritative text already being edited or an existing project record. Update an existing note instead of accumulating copies. For example: “Desk Lead incorporates Business Partner Director guidance at `<commit>`; update via INTEGRATE.md, not the role installer.” Name the actual capabilities and revision. Don't create a parallel registry, change machine-readable formats or add the note without approval. If omitted, tell the owner that future maintainers may miss the adaptation and duplicate it.
 
-Show a short proposal: source revision, exact paths and edits or a focused diff, what will stay unchanged, material conflicts and unresolved assumptions, how activation and restrictions will be checked, and how to undo just these changes. Name any capability that won't be available. Recommend a choice; ask the owner only for approval and decisions that change the outcome. **Stop here until approved.**
+Show a short proposal: source revision, the draft coverage report, exact paths and edits or a focused diff, what will stay unchanged, material conflicts and unresolved assumptions, how activation and restrictions will be checked, and how to undo just these changes. Name any capability that won't be available. Recommend a choice; ask the owner only for approval and decisions that change the outcome. **Stop here until approved.**
+
+## Account for every capability
+
+Report each item once, in a short table (a skill-only request covers only the skill rows): **present** (where), **local equivalent** (name it), **excluded** (reason; proposed, then owner-approved), **missing** or **unverified**.
+
+| Capability | What counts |
+| --- | --- |
+| Business direction | The Director's business, judgment and learning sections, or a local equivalent the lead follows |
+| Director responsibilities | Read-only owner-facing lead that delegates, claims work and accepts on evidence |
+| Engineering, investigation, independent review | Separate delegates or equivalents, with the author never approving its own work |
+| Live verification | Optional Verifier or an equivalent route for running user journeys |
+| Delivery authority | Recorded autonomy choice, reserved decisions and protection of governing instructions |
+| Coordination, recovery and handoff | Delivery playbooks reachable from the shared instructions |
+| Skills | Delivery playbooks; engineering health if selected |
+| Native host profiles and tool permissions | Per host: which profiles load and which restrictions the host enforces |
+| Delegation | Which route returns results to the lead (native, coordinated or relay) |
+
+Check discoverability, not just files: a fresh session in the normal launch path can name its role, reach the business section and list the delegates, where that check is safe and authorized. Present the report in the proposal and again after applying.
 
 ## Apply and verify (authorized maintainer only)
 

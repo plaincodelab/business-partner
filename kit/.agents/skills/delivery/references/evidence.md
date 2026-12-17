@@ -5,14 +5,14 @@
 - A verdict covers one exact candidate: a commit ID or diff, plus the evidence it names. Record it, for example "Accepted at `a1b2c3d`".
 - Later changes are not covered. After prescribed corrections, recheck the delta before acceptance. The same Reviewer may confirm its findings are fixed; that is a recheck, not a fresh opinion.
 - Get a fresh independent review when the delta is substantial, changes approach or adds new risk, when the reviewer's context is compromised, or when stakes warrant a second opinion.
-- Pure integration needs no re-review: a clean rebase or merge that changes nothing in the reviewed files. Rerun the checks the integration could affect on the integrated candidate and say so. Resolving a conflict in reviewed code is a change; recheck it.
+- **Pure integration** keeps an acceptance: the patch is unchanged (same `git patch-id`, or an empty `git range-diff`) and main's movement doesn't touch the reviewed files or what they depend on. Rerun the checks the integration could affect on the integrated candidate and say so. Resolving a conflict in reviewed code, or main changing a dependency, is a change; recheck it.
 - When main moves, review findings still hold if the reviewed files and their dependencies are unchanged. Check results hold only for the candidate they ran on; rerun those the movement could invalidate.
 - The author never approves their own work. A self-check is evidence, not review.
 
 ## Disposition of findings
 
-- **Blocking:** harms users, data, security, commitments or the objective. Resolve before acceptance.
-- **Cheap and relevant:** fix in the current change.
+- **Blocking:** harms users, data, security, commitments or the objective. Resolve before acceptance. A plausible risk that would be blocking stays blocking until evidence resolves it.
+- **Cheap and relevant:** fix in the current change, then recheck.
 - **Preference or speculative:** dismiss briefly, or omit.
 - **Consequential but out of scope:** record one follow-up with its evidence in the existing tracker.
 
@@ -22,7 +22,7 @@ Don't create follow-ups for minor observations or list findings for completeness
 
 Label evidence as independent (gathered by someone other than the author), author-supplied or unverified. Independent of the author doesn't mean independent of a shared environment.
 
-"Read-only" Git can write or run code: `--output` writes files; repository config can run external diff, textconv, fsmonitor or pager programs; `fetch` and `merge-tree --write-tree` write to the repository. Where your host permits Git, prefer `git --no-pager -c core.fsmonitor=false diff --no-ext-diff --no-textconv` and `GIT_OPTIONAL_LOCKS=0`. Check mergeability without writing to the repository:
+"Read-only" Git can write or run code: `--output` writes files; repository config can run external diff, textconv, fsmonitor, pager, merge-driver and clean-filter programs; `fetch` and `merge-tree --write-tree` write to the repository. Compare commits rather than the working tree, and treat repository config as trusted only if only trusted writers can change it. Where your host permits Git, prefer `git --no-pager -c core.fsmonitor=false diff --no-ext-diff --no-textconv` and `GIT_OPTIONAL_LOCKS=0`. Check mergeability without writing to the repository (merge drivers still run):
 
 ```sh
 GIT_OPTIONAL_LOCKS=0 GIT_OBJECT_DIRECTORY="$(mktemp -d)" \

@@ -8,7 +8,7 @@ Delivery autonomy: supervised (default; no Owner choice recorded)
 
 **Supervised:** agents implement and verify within their assignment. The Owner approves each commit, push, pull request and merge, unless approving a batch or adding a standing rule below.
 
-**Autonomous:** within the scope below, agents may implement, commit, push branches to the project's existing remote, open pull requests and merge into the default branch. Merge only after the project's required checks pass and a separate reviewer who is not the author accepts the exact candidate. Never bypass protections or required checks, force-push shared branches or rewrite shared history. Report outcomes; the Owner intervenes for reserved decisions and exceptions.
+**Autonomous:** within the scope below, agents may implement, commit, push branches to the project's existing remote, open pull requests and merge into the default branch. Merge only after the project's required checks pass on what will land and a separate reviewer who is not the author has accepted the change. A pure integration of an accepted change keeps its acceptance; any other change needs a recheck (see the delivery skill's review and evidence reference). Never bypass protections or required checks, force-push shared branches or rewrite shared history. Report outcomes; the Owner intervenes for reserved decisions and exceptions.
 
 A mode name grants only what this file states. The Owner's absence or silence grants nothing more.
 

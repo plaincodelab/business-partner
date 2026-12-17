@@ -4,11 +4,11 @@ Instructions can detect conflicts; they can't prevent them. Use an atomic mechan
 
 ## Ownership
 
-- **Discover before dispatching or writing:** the assignment record, local and remote branches, `git worktree list`, open pull requests, recent commits, and sessions, jobs or terminals you can see. Another Director or writer may be active even if it is idle or unreachable.
+- **Discover before dispatching or writing:** the assignment record, local and remote branches, `git worktree list`, open pull requests, recent commits, and sessions, jobs or terminals you can see. A read-only Director discovers through the record or an Engineer. Other Directors are often invisible, and a writer may be active even if idle or unreachable: discovery reduces conflicts, the claim below prevents them.
 - **Competing Directors:** if another Director may own the same objective or area, don't dispatch into it. Coordinate through the record or the owner, or take unrelated work.
-- **Claim before work starts.** A claim must fail when someone else already holds it:
-  - One repository on one machine: creating the branch (`git branch <name>` or `git worktree add -b <name>`) fails if it exists.
-  - Shared remote: `git push --force-with-lease=refs/heads/<name>: origin <commit>:refs/heads/<name>` creates the ref only if absent. Push a commit unique to the claimant (for example an empty commit naming owner and assignment); pushing an identical commit reports success.
+- **Claim the area before the first write,** with a dedicated claim ref such as `claim/<area>`, not the work branch: resumed work reuses an existing branch, so creating it proves nothing. A claim must fail when someone else already holds it:
+  - One repository on one machine: `git branch claim/<area>` fails if it exists.
+  - Shared remote: `git push --force-with-lease=refs/heads/claim/<area>: origin <commit>:refs/heads/claim/<area>` creates the ref only if absent. Push a commit unique to the claimant (for example an empty commit naming owner and assignment); pushing an identical commit reports success. Under supervised delivery this push needs owner approval; use a local claim when all writers share one repository.
   - Platform features that reject a second holder, such as a merge queue or an enforced lock.
   - Assigning an issue, adding a label or writing a note is visible but not exclusive: it is a check followed by a write.
   - Without an atomic option, serialize: one Director dispatches into an area at a time.
@@ -50,7 +50,7 @@ To recover: read the handoff and the record, then verify against sources (branch
 
 ## Unattended runs
 
-Run unattended only when a standing rule in the operating agreement authorizes it, with scope, time window and budget. The owner's absence is not authorization.
+Run unattended only when a standing rule in the operating agreement authorizes it, with scope, time window and budget. The owner's absence is not authorization. Such a rule authorizes the Director to schedule wake-ups of its own session within the window, and no other automation.
 
 **Before the owner leaves,** have an Engineer record in the handoff: the objective and delivery boundaries, the window and budget (sessions, model spend, CI time) and when to stop, how the run wakes and collects results, where the morning report goes, and which decisions are held for the owner.
 
@@ -68,7 +68,7 @@ Run unattended only when a standing rule in the operating agreement authorizes i
 | Host | Wake-up | Results |
 | --- | --- | --- |
 | Claude Code | `kit-director` has the session tools `CronCreate`, `CronList`, `CronDelete` and `ScheduleWakeup`. They fire only while that session stays open and idle, not after exit. | Background subagents return only to the launching session. A fresh session can read their transcripts, not receive them. |
-| OpenCode | `kit-director` can create prompt automations; they fire into its own session with its restrictions. Check whether they fire while OpenCode is closed before relying on that. Kit delegates can't create them; deny `automation_create` for the Director too if unwanted. | Subagents return to the parent session; inspect others with `opencode session` commands. |
+| OpenCode | `kit-director` may create prompt automations only; they fire into its own session with its restrictions. Shell automations are refused while shell is denied. Check whether they fire while OpenCode is closed before relying on that. Kit delegates can't create them; deny `automation_create` for the Director too if unwanted. | Subagents return to the parent session; inspect others with `opencode session` commands. |
 | Codex | No CLI scheduler. Keep the session working through bounded tasks. | Return to the parent thread; `codex resume` reopens it. |
 | Pi with Herdr | No scheduler. `hc wait --children any --timeout <s>` bounds waits. | `hc ls` and `hc read` reach any of the user's terminals, so a fresh session can read delegates' screens; reports sent to an old session's ID don't reach it. |
 

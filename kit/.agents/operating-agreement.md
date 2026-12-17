@@ -28,5 +28,5 @@ This repository and its existing remote. The Owner may narrow it here, for examp
 
 None yet. Examples the Owner might add:
 
-- Unattended runs allowed overnight within N agent sessions; morning report in the tracking issue.
+- Unattended runs allowed overnight within N agent sessions, including Director wake-ups of its own session; morning report in the tracking issue.
 - Merges that deploy to staging are allowed; production stays reserved.

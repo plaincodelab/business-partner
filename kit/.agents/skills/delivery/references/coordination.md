@@ -51,7 +51,7 @@ To recover: read the handoff and the record, then verify against sources (branch
 
 Before reassigning work whose owner may still be running, establish whether it can still write:
 
-- **Claude Code, OpenCode, Codex:** observed once per host, terminating the launching process (SIGTERM) stopped its delegate, even in OpenCode, where sessions live in a background service. Confirm the launcher has actually ended, not just gone silent, and still check for recent writes: crashes, other signals and processes a delegate started weren't tested.
+- **Claude Code, OpenCode, Codex:** a launcher's exit doesn't prove its delegate stopped. In single-sample tests, a clean termination (SIGTERM) stopped delegates on all three hosts, but after a crash-style kill (SIGKILL) Codex and Claude Code delegates kept writing, Codex's also survived a hangup (SIGHUP), and background processes a delegate detached outlived their launcher on OpenCode and Claude Code. Check the write target instead: no new writes over a quiet period, and no processes still running in the project directory (for example `lsof +D <dir>`).
 - **Pi with Herdr:** `hc ls` shows live terminals; `hc read <id>` shows what each is doing.
 - If you can't tell, wait a bounded time for new writes. Then the Director's assignment explicitly transfers the claim, and the new Engineer snapshots the previous owner's uncommitted work without touching its worktree: `git branch rescue/<area> "$(git stash create)"`, plus a copy of any untracked files it needs. New work continues in a separate worktree. Record the takeover.
 

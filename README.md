@@ -38,7 +38,7 @@ The installer records your standing delivery authority in `.agents/operating-agr
 
 Both modes reserve spending, deployment, access and permission changes, contacting people, destructive actions and changes to the agreement itself for you. Edit the file to narrow scope or add standing rules. Agents may improve project knowledge but can't expand their own authority: an edit that grants permissions or weakens a restriction needs your approval traceable outside the change itself, and the Director reports such changes to you. The agreement is guidance to agents; host permission prompts and branch protection still apply.
 
-To enforce protection of governing files rather than rely on instructions, give agents their own Git and GitHub identity and require your review for `AGENTS.md`, `.agents/`, host configuration and the agreement through CODEOWNERS and branch protection. While agents share your identity, nothing technical tells your approval from theirs.
+To enforce protection of governing files rather than rely on instructions, give agents their own Git and GitHub identity and require your review for `AGENTS.md`, `.agents/`, host configuration and the agreement through CODEOWNERS and branch protection, covering CODEOWNERS itself and CI workflows. While agents share your identity, nothing technical tells your approval from theirs.
 
 ## Existing projects
 
@@ -155,7 +155,7 @@ Prefer compatible native agents. The named delegates are `kit-investigator`, `ki
 
 | Host | Additional project files | How to start |
 | --- | --- | --- |
-| Claude Code | `CLAUDE.md` and `.claude/agents/` | `claude --agent kit-director` selects the optional primary. Launch in default permission mode: `acceptEdits`, auto or `bypassPermissions` override the delegates' restrictions. `CLAUDE.md` imports `AGENTS.md`. Check `/agents`. |
+| Claude Code | `CLAUDE.md` and `.claude/agents/` | `claude --agent kit-director` selects the optional primary. Launch with `--permission-mode default`: `acceptEdits`, auto or `bypassPermissions` override the delegates' `dontAsk` restriction on Bash. `CLAUDE.md` imports `AGENTS.md`. Check `/agents`. |
 | OpenCode | `opencode.jsonc` (V2 `agents` and `permissions`) | Select `kit-director` as primary, e.g. `opencode mini --agent kit-director` on 2.5.1. The default is unchanged. |
 | Codex | `.codex/agents/` | Start `codex`. The primary follows `AGENTS.md`; named delegates require project custom agent support. |
 | Pi | None | Start `pi`. Stock Pi reads `AGENTS.md` but Markdown alone can't launch delegates. |

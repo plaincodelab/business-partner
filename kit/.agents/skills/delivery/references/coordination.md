@@ -51,9 +51,11 @@ To recover: read the handoff and the record, then verify against sources (branch
 
 Before reassigning work whose owner may still be running, establish whether it can still write:
 
-- **Claude Code, OpenCode, Codex:** a background subagent ends with the session that launched it. Ask the owner whether that session is still open, or look for recent writes in the area. Its transcript may remain readable after it ends.
-- **Pi with Herdr:** `hc ls` shows live terminals; `hc read <id>` shows what it is doing.
-- If you can't tell, wait a bounded time for new writes. Then have the new Engineer preserve the previous owner's uncommitted work as a commit on a separate rescue branch before anyone builds on it, and record the takeover. Never replay an operation whose outcome is uncertain (a push, merge, migration, message or payment): first establish whether it happened.
+- **Claude Code:** a background subagent belongs to the session that launched it. Ask the owner whether that session is still open, and look for recent writes in the area. Its transcript may remain readable afterwards. Other hosts: unverified; check the same way.
+- **Pi with Herdr:** `hc ls` shows live terminals; `hc read <id>` shows what each is doing.
+- If you can't tell, wait a bounded time for new writes. Then the Director's assignment explicitly transfers the claim, and the new Engineer snapshots the previous owner's uncommitted work without touching its worktree: `git branch rescue/<area> "$(git stash create)"`, plus a copy of any untracked files it needs. New work continues in a separate worktree. Record the takeover.
+
+Never replay an operation whose outcome is uncertain (a push, merge, migration, message or payment): first establish whether it happened.
 
 ## Unattended runs
 

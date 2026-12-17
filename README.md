@@ -50,7 +50,7 @@ Name any additional hosts you use, and say if you want the optional engineering 
 
 For example, if you already have a project lead and a restricted reviewer, the right change may be a few paragraphs in the lead's instructions and native profiles only for what's missing. The coverage report shows that nothing was silently dropped, including the Director's business sections. Even creating a new file can hide an existing rule. Use the same guide for every later change, even if the installer originally created the project. Adapt the request to your objective:
 
-- **Upgrade:** “Compare the latest kit with our current setup and the previous revision if known. Update the coverage report, propose only worthwhile improvements and preserve local policies.” Upgrades from before December 2026 gain the operating agreement, delivery playbooks, the optional Verifier and evidence-capable read-only profiles.
+- **Upgrade:** “Compare the latest kit with our current setup and the previous revision if known. Update the coverage report, propose only worthwhile improvements and preserve local policies.” Projects without `.agents/operating-agreement.md` predate the operating agreement, delivery playbooks, optional Verifier and evidence-capable read-only profiles.
 - **Add a host:** “Make our current setup available to Codex without changing how Pi works. Check role routing and permissions before enabling anything.”
 
 No installation record is required. The agent should recognize equivalent capabilities under other names. An optional one-line source note helps future comparisons; it doesn't control how the project is maintained.

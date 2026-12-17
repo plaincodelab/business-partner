@@ -73,16 +73,9 @@ For a persistent adaptation, including the first change to installer-created fil
 
 Show a short proposal: source revision, the draft coverage report, exact paths and edits or a focused diff, what will stay unchanged, material conflicts and unresolved assumptions, how activation and restrictions will be checked, and how to undo just these changes. Name any capability that won't be available. Recommend a choice; ask the owner only for approval and decisions that change the outcome. **Stop here until approved.**
 
-## Apply and verify (authorized maintainer only)
+## Account for every capability
 
-1. Recheck the approved inputs, file types and working state. If relevant files, sources or decisions changed, reassess before writing and get approval for material differences. Don't write through links or edit generated outputs directly. Preserve unrelated work, including uncommitted changes. Apply only the agreed edits. No cleanup, commits or external actions by implication.
-2. Inspect the resulting diff and new files against the proposal. Check references from actual launch locations, imports, names, syntax, scope and effective permissions. Use only safe, authorized checks. Confirm another pass would not duplicate instructions, registrations or hooks.
-3. Where explicitly authorized and safe, check fresh sessions in the relevant scopes with harmless examples. Ordinary work must not invoke health review; explicit invocation must respect role boundaries. Never attempt prohibited actions as tests. Static inspection is **not** runtime verification.
-4. If a check fails, stop the affected work. Undo only your own isolated changes when safe and authorized; otherwise give precise recovery steps. Never reset the working tree or discard another contributor's edits. Report changes, reuse, deferrals, how to start and source revision. Don't claim activation where unverified.
-
-### Account for every capability
-
-Report each item once, in a short table: **present** (where), **local equivalent** (name it), **excluded** (owner-approved reason), **missing** or **unverified**.
+Report each item once, in a short table (a skill-only request covers only the skill rows): **present** (where), **local equivalent** (name it), **excluded** (reason; proposed, then owner-approved), **missing** or **unverified**.
 
 | Capability | What counts |
 | --- | --- |
@@ -97,6 +90,13 @@ Report each item once, in a short table: **present** (where), **local equivalent
 | Delegation | Which route returns results to the lead (native, coordinated or relay) |
 
 Check discoverability, not just files: a fresh session in the normal launch path can name its role, reach the business section and list the delegates, where that check is safe and authorized. Present the report in the proposal and again after applying.
+
+## Apply and verify (authorized maintainer only)
+
+1. Recheck the approved inputs, file types and working state. If relevant files, sources or decisions changed, reassess before writing and get approval for material differences. Don't write through links or edit generated outputs directly. Preserve unrelated work, including uncommitted changes. Apply only the agreed edits. No cleanup, commits or external actions by implication.
+2. Inspect the resulting diff and new files against the proposal. Check references from actual launch locations, imports, names, syntax, scope and effective permissions. Use only safe, authorized checks. Confirm another pass would not duplicate instructions, registrations or hooks.
+3. Where explicitly authorized and safe, check fresh sessions in the relevant scopes with harmless examples. Ordinary work must not invoke health review; explicit invocation must respect role boundaries. Never attempt prohibited actions as tests. Static inspection is **not** runtime verification.
+4. If a check fails, stop the affected work. Undo only your own isolated changes when safe and authorized; otherwise give precise recovery steps. Never reset the working tree or discard another contributor's edits. Report changes, reuse, deferrals, how to start and source revision. Don't claim activation where unverified.
 
 ### Report three separate outcomes per host
 

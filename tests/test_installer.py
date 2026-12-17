@@ -41,6 +41,8 @@ class InstallerTests(unittest.TestCase):
         names = {Path('AGENTS.md'), Path('.agents/operating-agreement.md')}
         for role in ('director', 'investigator', 'engineer', 'reviewer'):
             names.add(Path('.agents/agents') / (role + '.md'))
+        for child in ('SKILL.md', 'references/integration.md'):
+            names.add(Path('.agents/skills/delivery') / child)
         if 'claude' in hosts:
             names.add(Path('CLAUDE.md'))
             names.add(Path('.claude/agents/kit-director.md'))

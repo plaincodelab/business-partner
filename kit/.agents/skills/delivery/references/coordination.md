@@ -11,7 +11,8 @@ Instructions can detect conflicts; they can't prevent them. Use an atomic mechan
   - Shared remote: `git push --force-with-lease=refs/heads/claim/<area>: origin <commit>:refs/heads/claim/<area>` creates the ref only if absent. Push a commit unique to the claimant (for example an empty commit naming owner and assignment); pushing an identical commit reports success. Under supervised delivery this push needs owner approval; use a local claim when all writers share one repository.
   - Platform features that reject a second holder, such as a merge queue or an enforced lock.
   - Assigning an issue, adding a label or writing a note is visible but not exclusive: it is a check followed by a write.
-  - Without an atomic option, serialize: one Director dispatches into an area at a time.
+  - Without an atomic option, serialize: one Director dispatches into an area at a time. A repository with no commits can't hold a claim ref yet; serialize until the first commit.
+  - Your own assignment already holding the claim (resumed or corrected work) is not a conflict.
 - A read-only Director claims through its Engineer: make the claim the assignment's first write. If it fails, the Engineer stops and reports.
 - **Transfer explicitly.** At handoff, record the new owner; the previous owner stops dispatching. Remove a claim only after its work is merged or its owner abandons it.
 

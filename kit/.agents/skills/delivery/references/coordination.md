@@ -51,7 +51,7 @@ To recover: read the handoff and the record, then verify against sources (branch
 
 Before reassigning work whose owner may still be running, establish whether it can still write:
 
-- **Claude Code, OpenCode, Codex:** a delegate stops when the process that launched it ends (observed when the launcher was terminated; an OpenCode session lives in its background service, but killing the client interrupted the delegate). Ask the owner whether the launching session is still open, and look for recent writes in the area. Transcripts may remain readable afterwards.
+- **Claude Code, OpenCode, Codex:** observed once per host, terminating the launching process (SIGTERM) stopped its delegate, even in OpenCode, where sessions live in a background service. Confirm the launcher has actually ended, not just gone silent, and still check for recent writes: crashes, other signals and processes a delegate started weren't tested.
 - **Pi with Herdr:** `hc ls` shows live terminals; `hc read <id>` shows what each is doing.
 - If you can't tell, wait a bounded time for new writes. Then the Director's assignment explicitly transfers the claim, and the new Engineer snapshots the previous owner's uncommitted work without touching its worktree: `git branch rescue/<area> "$(git stash create)"`, plus a copy of any untracked files it needs. New work continues in a separate worktree. Record the takeover.
 
@@ -76,8 +76,8 @@ Run unattended only when a standing rule in the operating agreement authorizes i
 
 | Host | Wake-up | Results |
 | --- | --- | --- |
-| Claude Code | `kit-director` has the session tools `CronCreate`, `CronList`, `CronDelete` and `ScheduleWakeup`. They fire only while that session stays open and idle, not after exit. A headless session kept open with `claude -p --input-format stream-json` also works. | Background subagents return only to the launching session. A fresh session can read their transcripts, not receive them. |
-| OpenCode | `kit-director` may create prompt automations only; they fire into its own session with its restrictions. Shell automations are refused while shell is denied. Sessions live in OpenCode's background service, so automations fire after the CLI exits while that service runs. Kit delegates can't create them; deny `automation_create` for the Director too if unwanted. | Subagents return to the parent session; inspect others with `opencode session` commands. |
+| Claude Code | `kit-director` has the session tools `CronCreate`, `CronList`, `CronDelete` and `ScheduleWakeup`. They fire only while that session stays open and idle, not after exit. Wake-ups also fire in a headless session kept open with `claude -p --input-format stream-json` (observed once). | Background subagents return only to the launching session. A fresh session can read their transcripts, not receive them. |
+| OpenCode | `kit-director` may create prompt automations only; they fire into its own session with its restrictions. Shell automations are refused while shell is denied. Sessions live in OpenCode's background service, so automations fire after the CLI exits while that service runs (observed once). Kit delegates can't create them; deny `automation_create` for the Director too if unwanted. | Subagents return to the parent session; inspect others with `opencode session` commands. |
 | Codex | No CLI scheduler. Keep the session working through bounded tasks. | Return to the parent thread; `codex resume` reopens it. |
 | Pi with Herdr | No scheduler. `hc wait --children any --timeout <s>` bounds waits. | `hc ls` and `hc read` reach any of the user's terminals, so a fresh session can read delegates' screens; reports sent to an old session's ID don't reach it. |
 

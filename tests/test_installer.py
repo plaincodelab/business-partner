@@ -41,8 +41,7 @@ class InstallerTests(unittest.TestCase):
         names = {Path('AGENTS.md'), Path('.agents/operating-agreement.md')}
         for role in ('director', 'investigator', 'engineer', 'reviewer'):
             names.add(Path('.agents/agents') / (role + '.md'))
-        for child in ('SKILL.md', 'references/integration.md'):
-            names.add(Path('.agents/skills/delivery') / child)
+        names.update(p.relative_to(KIT) for p in (KIT / '.agents/skills/delivery').rglob('*.md'))
         if 'claude' in hosts:
             names.add(Path('CLAUDE.md'))
             names.add(Path('.claude/agents/kit-director.md'))
@@ -119,7 +118,7 @@ class InstallerTests(unittest.TestCase):
         self.assertIn('description: ', header)
         self.assertEqual([line for line in header.splitlines() if not line.startswith('description: ')], [
             'name: kit-director',
-            'tools: Read, Glob, Grep, Agent(kit-investigator, kit-engineer, kit-reviewer)',
+            'tools: Read, Glob, Grep, Agent(kit-investigator, kit-engineer, kit-reviewer), CronCreate, CronList, CronDelete, ScheduleWakeup',
         ])
         guard, primary = body.split('.agents/agents/director.md')
         self.assertIn('AGENTS.md', guard)

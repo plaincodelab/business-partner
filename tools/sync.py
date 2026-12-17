@@ -19,7 +19,7 @@ def source(name):
 def bundle():
     paths = {
         'core': ['AGENTS.md', '.agents/operating-agreement.md'] + [f'.agents/agents/{role}.md' for role in ROLES] + [
-            f'.agents/skills/delivery/{name}' for name in ('SKILL.md', 'references/integration.md')
+            f'.agents/skills/delivery/{name}' for name in ('SKILL.md', 'references/coordination.md', 'references/integration.md')
         ],
         'pi': [],
         'health': [

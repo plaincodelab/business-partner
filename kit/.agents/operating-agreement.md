@@ -26,4 +26,7 @@ This repository and its existing remote. The Owner may narrow it here, for examp
 
 ## Standing rules
 
-None yet. The Owner may add rules here, such as unattended-run budgets or permitted deployments.
+None yet. Examples the Owner might add:
+
+- Unattended runs allowed overnight within N agent sessions; morning report in the tracking issue.
+- Merges that deploy to staging are allowed; production stays reserved.

@@ -4,7 +4,7 @@ import unittest
 
 
 KIT = Path(__file__).resolve().parents[1] / 'kit'
-DELEGATES = ('kit-investigator', 'kit-engineer', 'kit-reviewer')
+DELEGATES = ('kit-investigator', 'kit-engineer', 'kit-reviewer', 'kit-verifier')
 
 
 def unique_keys(pairs):
@@ -33,7 +33,7 @@ class OpenCodeTests(unittest.TestCase):
                 system = agent['system']
                 self.assertIn('AGENTS.md', system)
                 self.assertIn(f'.agents/agents/{role}.md', system)
-                if name != 'kit-engineer':
+                if name not in ('kit-engineer', 'kit-verifier'):
                     self.assertIn('read-only', system)
                 if name == 'kit-director':
                     self.assertEqual(agent['mode'], 'primary')
@@ -52,23 +52,40 @@ class OpenCodeTests(unittest.TestCase):
                     self.assertIn('to the assigning agent', system)
 
     def test_only_narrows_inherited_permissions(self):
-        # Exact denials: no wildcard actions, grants or prompts that replace stricter
-        # local gates on reads, searches, engineering tools or named handoffs.
+        # Denials only, except Git inspection inside a closed shell list and the Verifier's evidence folder.
+        # Rules are last-match-wins, so each allow must follow its blanket deny and precede the guards.
+        inspect = ['status', 'log', 'show', 'diff', 'rev-parse', 'rev-list', 'merge-base', 'merge-tree',
+                   'ls-files', 'ls-tree', 'cat-file', 'blame', 'describe', 'branch --list', 'worktree list']
+        guards = ['*>*', '*<*', '* --output*', '*--ext-diff*', '*--no-index*', '*--contents*']
         for name, agent in self.agents.items():
             with self.subTest(name=name):
-                actions = ['browser', 'webfetch', 'websearch']
-                if name != 'kit-engineer':
-                    actions.extend(['shell', 'edit', 'external_directory', 'skill'])
+                actions = ['webfetch', 'websearch']
+                if name != 'kit-verifier':
+                    actions.append('browser')
+                if name not in ('kit-engineer', 'kit-verifier'):
+                    actions.extend(['external_directory', 'skill'])
                 if name in DELEGATES:
                     actions.extend(['subagent', 'question', 'automation_create'])
-                limits = [(action, '*') for action in actions]
+                limits = [(action, '*', 'deny') for action in actions]
+                if name != 'kit-engineer':
+                    limits.append(('edit', '*', 'deny'))
                 if name == 'kit-director':
-                    limits.extend([('read', '*.env'), ('read', '*.env.*'),
-                                   ('subagent', 'explore'), ('subagent', 'general'),
-                                   ('subagent', 'kit-director')])
-                expected = [{'action': action, 'resource': resource, 'effect': 'deny'}
-                            for action, resource in limits]
-                self.assertCountEqual(agent['permissions'], expected)
+                    limits.extend([('read', '*.env', 'deny'), ('read', '*.env.*', 'deny'), ('shell', '*', 'deny'),
+                                   ('subagent', 'explore', 'deny'), ('subagent', 'general', 'deny'),
+                                   ('subagent', 'kit-director', 'deny')])
+                shell = []
+                if name in ('kit-investigator', 'kit-reviewer'):
+                    shell = ([('shell', '*', 'deny')] + [('shell', f'git {c} *', 'allow') for c in inspect]
+                             + [('shell', g, 'deny') for g in guards])
+                    limits.extend(shell)
+                if name == 'kit-verifier':
+                    limits.append(('edit', '.verify/*', 'allow'))
+                rules = [(r['action'], r['resource'], r['effect']) for r in agent['permissions']]
+                self.assertCountEqual(rules, limits)
+                self.assertEqual([r for r in rules if r[0] == 'shell'], shell or [r for r in rules if r[0] == 'shell'])
+                edits = [r for r in rules if r[0] == 'edit']
+                if name == 'kit-verifier':
+                    self.assertEqual(edits, [('edit', '*', 'deny'), ('edit', '.verify/*', 'allow')])
 
 
 if __name__ == '__main__':

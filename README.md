@@ -112,7 +112,7 @@ The Director can read your notes, answer directly, challenge assumptions and ini
 
 A working implementation is not evidence that the business outcome improved. Future sessions can use evidence, decisions and follow-up triggers saved by an authorized writer, not necessarily previous conversations. Nothing monitors your business in the background.
 
-## Four roles, used as needed
+## Roles, used as needed
 
 | Role | Responsibility |
 | --- | --- |
@@ -120,8 +120,9 @@ A working implementation is not evidence that the business outcome improved. Fut
 | [Investigator](kit/.agents/agents/investigator.md) | Gather evidence, test competing explanations, identify what remains unknown. |
 | [Engineer](kit/.agents/agents/engineer.md) | Deliver technical outcomes, run checks, handle recovery or maintain assigned project records. |
 | [Reviewer](kit/.agents/agents/reviewer.md) | Independently challenge a decision, experiment or implementation. |
+| [Verifier](kit/.agents/agents/verifier.md) (optional) | Independently exercise running software and user journeys; report defects without fixing them. |
 
-[AGENTS.md](kit/AGENTS.md) routes each session to its role. The installer includes all four Markdown roles unless you select skill-only. An agent-led integration can map those responsibilities onto existing roles instead. Use only the roles needed. Role installs also include on-demand [delivery playbooks](kit/.agents/skills/delivery/SKILL.md) for integration, merging, revert and re-land, and worktree lifecycle. The Director delegates substantive investigation, execution, recording, verification and independent challenge. A question answerable from existing evidence needs no team.
+[AGENTS.md](kit/AGENTS.md) routes each session to its role. The installer includes all five Markdown roles unless you select skill-only. An agent-led integration can map those responsibilities onto existing roles instead. Use only the roles needed. Role installs also include on-demand [delivery playbooks](kit/.agents/skills/delivery/SKILL.md) for integration, merging, revert and re-land, and worktree lifecycle. The Director delegates substantive investigation, execution, recording, verification and independent challenge. A question answerable from existing evidence needs no team.
 
 ## How delegation works
 
@@ -148,7 +149,7 @@ A working implementation is not evidence that the business outcome improved. Fut
 
 **Check concrete risks before exposure.** A delegate might inherit private customer notes or run an untrusted startup hook. If a necessary safeguard is uncertain, narrow the assignment, ask a focused question or pause only the affected part. A separate worktree can protect edits, not secrets.
 
-Prefer compatible native agents. The named delegates are `kit-investigator`, `kit-engineer` and `kit-reviewer`. Select `kit-director` only as the owner's primary, never as a delegate.
+Prefer compatible native agents. The named delegates are `kit-investigator`, `kit-engineer`, `kit-reviewer` and `kit-verifier`. Select `kit-director` only as the owner's primary, never as a delegate.
 
 | Host | Additional project files | How to start |
 | --- | --- | --- |
@@ -157,9 +158,20 @@ Prefer compatible native agents. The named delegates are `kit-investigator`, `ki
 | Codex | `.codex/agents/` | Start `codex`. The primary follows `AGENTS.md`; named delegates require project custom agent support. |
 | Pi | None | Start `pi`. Stock Pi reads `AGENTS.md` but Markdown alone can't launch delegates. |
 
+**What each host enforces** (observed on the versions above; recheck after upgrades). Instructions cover the rest.
+
+| Host | Reviewer and Investigator | Verifier | Director |
+| --- | --- | --- | --- |
+| Claude Code | `Bash` in `dontAsk` mode: only commands Claude Code treats as read-only, or the project allows, run; writes, `--output` and compound commands are denied. A parent in `bypassPermissions` overrides this. | Read, Glob, Grep and Bash; no Edit or Write. Bash follows project permission settings. Add an approved browser tool to its `tools` for UI journeys. | Read, Glob, Grep, kit delegates and session-only cron and wake-up tools. |
+| OpenCode | Shell denied except listed Git inspection commands; redirects, `--output`, `--ext-diff`, `--no-index` and `--contents` are refused (so is a `>` inside an argument). | The edit tool only reaches `.verify/`; shell follows host policy and can write. | No shell or edits; prompt automations into its own session. |
+| Codex | Subagents inherit the parent session's sandbox; an agent file's `sandbox_mode` may not apply. Start the session read-only where that matters. | Same as Reviewer. | Instructions only. |
+| Pi | Instructions only; Herdr delegates are full sessions. | Same. | Same. |
+
+Repository config can make Git run programs (external diff, textconv, fsmonitor, merge drivers). Trust Git inspection only where untrusted writers can't change `.git/config`. Where a role can't gather evidence itself, an Engineer who isn't the author runs a fixed evidence job.
+
 **Pi with Herdr:** If already available and authorized, the Director can consult `hc --skill` and start a separate interactive agent in the project with `hc run --bg`. Include the assignment in the first message and have the delegate return evidence or blockers via `hc send` to the Director's terminal ID. No new extension is needed.
 
-**OpenCode:** New role installs use [V2 configuration](kit/opencode.jsonc) with the same four `kit-*` IDs. Unlike the old read-only profiles' blanket deny, V2 adds only agent-specific denies for listed actions. Unlisted actions inherit host policy and may be permitted, including plugin, MCP and custom tools and the Director's routes to additional custom subagents. The profiles deny built-in web actions; the Investigator's broader local-only rule is an instruction, not network isolation. The Director's `.env` denies cover `read`, not every way to reach secrets.
+**OpenCode:** New role installs use [V2 configuration](kit/opencode.jsonc) with the same `kit-*` IDs. Unlike the old read-only profiles' blanket deny, V2 adds only agent-specific denies for listed actions. Unlisted actions inherit host policy and may be permitted, including plugin, MCP and custom tools and the Director's routes to additional custom subagents. The profiles deny built-in web actions; the Investigator's broader local-only rule is an instruction, not network isolation. The Director's `.env` denies cover `read`, not every way to reach secrets.
 
 Review effective profiles before use. Add approved, scoped denies where needed or leave the affected profile inactive. For an [existing setup](INTEGRATE.md#opencode-v2-preserve-the-effective-policy), preserve tailored restrictions and global gates, check precedence and never register the same agent in both legacy Markdown and V2. Verify routing and effective capabilities before activation. Skill-only installation still uses `.opencode/commands/engineering-health.md` without adding roles or `opencode.jsonc`.
 

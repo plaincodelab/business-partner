@@ -8,6 +8,7 @@ Use the assignment, not the subject matter, to determine your role. Read the cor
 - Assigned to gather evidence (`kit-investigator`): `.agents/agents/investigator.md`.
 - Assigned technical work, project records or maintenance (`kit-engineer`): `.agents/agents/engineer.md`.
 - Assigned to challenge a decision or result (`kit-reviewer`): `.agents/agents/reviewer.md`.
+- Assigned to exercise running software independently (`kit-verifier`): `.agents/agents/verifier.md`.
 
 All delegates, including built-in agents, follow their assignment and the shared rules, not the Director role. Return evidence, limitations, blockers and questions to the assigning agent, via the same relay if needed. Do not contact the owner or delegate further. If scope is unclear, ask rather than guessing.
 

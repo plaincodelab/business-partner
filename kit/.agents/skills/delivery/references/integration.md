@@ -36,7 +36,7 @@ Before building gate tooling, compare delivery-infrastructure changes with produ
 6. **Re-land:**
    - Usually as a fresh change containing the original work plus the fix.
    - Revert the revert only when the original commit was correct and the fix is a separate change on top.
-   - After reverting a merge commit, re-merging the same branch brings nothing back: Git considers those commits merged. Revert the revert, or cherry-pick or rebase the work as new commits.
+   - After reverting a merge commit, re-merging the same branch brings nothing back: Git considers those commits merged. Revert the revert, cherry-pick the work onto current main, or `git rebase --no-ff <original base>` to create new commits. A plain rebase silently drops the already-merged commits.
 7. **Review the re-land as a new candidate.** Earlier approval covered different code.
 
 ## Worktree lifecycle

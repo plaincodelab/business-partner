@@ -68,7 +68,7 @@ Run unattended only when a standing rule in the operating agreement authorizes i
 | Host | Wake-up | Results |
 | --- | --- | --- |
 | Claude Code | `kit-director` has the session tools `CronCreate`, `CronList`, `CronDelete` and `ScheduleWakeup`. They fire only while that session stays open and idle, not after exit. | Background subagents return only to the launching session. A fresh session can read their transcripts, not receive them. |
-| OpenCode | Automations can schedule prompts. Kit profiles deny creating them; the owner decides whether to allow it for the Director. | Subagents return to the parent session; inspect others with `opencode session` commands. |
+| OpenCode | `kit-director` can create prompt automations; they fire into its own session with its restrictions. Check whether they fire while OpenCode is closed before relying on that. Kit delegates can't create them; deny `automation_create` for the Director too if unwanted. | Subagents return to the parent session; inspect others with `opencode session` commands. |
 | Codex | No CLI scheduler. Keep the session working through bounded tasks. | Return to the parent thread; `codex resume` reopens it. |
 | Pi with Herdr | No scheduler. `hc wait --children any --timeout <s>` bounds waits. | `hc ls` and `hc read` reach any of the user's terminals, so a fresh session can read delegates' screens; reports sent to an old session's ID don't reach it. |
 

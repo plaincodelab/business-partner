@@ -60,7 +60,7 @@ class OpenCodeTests(unittest.TestCase):
                 if name != 'kit-engineer':
                     actions.extend(['shell', 'edit', 'external_directory', 'skill'])
                 if name in DELEGATES:
-                    actions.extend(['subagent', 'question'])
+                    actions.extend(['subagent', 'question', 'automation_create'])
                 limits = [(action, '*') for action in actions]
                 if name == 'kit-director':
                     limits.extend([('read', '*.env'), ('read', '*.env.*'),

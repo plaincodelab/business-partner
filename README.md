@@ -162,12 +162,12 @@ Prefer compatible native agents. The named delegates are `kit-investigator`, `ki
 
 | Host | Reviewer and Investigator | Verifier | Director |
 | --- | --- | --- | --- |
-| Claude Code | `Bash` in `dontAsk` mode: only commands Claude Code treats as read-only, or the project allows, run; writes, `--output` and compound commands are denied. A parent in `bypassPermissions` overrides this. | Read, Glob, Grep and Bash; no Edit or Write. Bash follows project permission settings. Add an approved browser tool to its `tools` for UI journeys. | Read, Glob, Grep, kit delegates and session-only cron and wake-up tools. |
+| Claude Code | `dontAsk` mode: Bash runs only commands Claude Code treats as read-only or the project allows; writes such as `--output` or `touch` are denied. Web tools that would prompt are denied too, so allow approved research domains in project settings. A parent in `bypassPermissions`, `acceptEdits` or auto mode overrides `dontAsk`. | Read, Glob, Grep and Bash; no Edit or Write. Bash follows project permission settings. Add an approved browser tool to its `tools` for UI journeys. | Read, Glob, Grep, kit delegates and session-only cron and wake-up tools. |
 | OpenCode | Shell denied except listed Git inspection commands; redirects, `--output`, `--ext-diff`, `--no-index` and `--contents` are refused (so is a `>` inside an argument). | The edit tool only reaches `.verify/`; shell follows host policy and can write. | No shell or edits; prompt automations into its own session. |
-| Codex | Subagents inherit the parent session's sandbox; an agent file's `sandbox_mode` may not apply. Start the session read-only where that matters. | Same as Reviewer. | Instructions only. |
+| Codex | Subagents inherit the parent session's sandbox; an agent file's `sandbox_mode` may not apply. Start the session read-only where that matters. | Inherits the parent sandbox, which must allow execution and evidence writes. | Instructions only. |
 | Pi | Instructions only; Herdr delegates are full sessions. | Same. | Same. |
 
-Repository config can make Git run programs (external diff, textconv, fsmonitor, merge drivers). Trust Git inspection only where untrusted writers can't change `.git/config`. Where a role can't gather evidence itself, an Engineer who isn't the author runs a fixed evidence job.
+Git inspection isn't strictly read-only: `merge-tree --write-tree` adds unreachable objects, `status` may refresh the index, and repository config can make Git run programs (external diff, textconv, fsmonitor, merge drivers). Trust it only where untrusted writers can't change `.git/config`. `.verify/` stays out of commits by instruction; add it to `.gitignore` if you use it. Where a role can't gather evidence itself, an Engineer who isn't the author runs a fixed evidence job.
 
 **Pi with Herdr:** If already available and authorized, the Director can consult `hc --skill` and start a separate interactive agent in the project with `hc run --bg`. Include the assignment in the first message and have the delegate return evidence or blockers via `hc send` to the Director's terminal ID. No new extension is needed.
 

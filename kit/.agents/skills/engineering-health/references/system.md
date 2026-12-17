@@ -41,3 +41,12 @@ Example: a billing adapter isolates SDK calls, but customer balances depend on h
 - Trace how a fresh contributor would discover the current rule, decision rationale, safe setup, representative test and release path. Look for competing authorities, stale instructions and recurring investigation, not documentation volume.
 - Compare human and agent workflows. Look for repeated context reconstruction, irrelevant mandatory reads, manual handoffs and tools that cannot verify the actual delivery. Use available traces to separate useful exploration from recurring waste. Distinguish repeated cached input from new context; fewer tokens do not prove better outcomes.
 - Compare defect history, rework and manual steps against the cost of proposed prevention. Consider changing an interface or making an invalid state impossible before suggesting a lint rule, hook, new agent or mandatory review. Name when to retire the intervention if it stops helping.
+
+## Delivery flow and coordination overhead
+
+Optional; use when delivery feels slow, gates or handoffs recur, or a team of agents works in parallel. Ask whether coordination, integration and recovery are displacing useful product delivery.
+
+- Gather cheap signals from available history only: `git log`, and PR, issue and review history, handoffs and status notes already provided or locally readable. Signals include useful product outcomes delivered, Owner interventions, time blocked, duplicate assignments, unnecessary handovers, repeated reviews or checks, delivery-infrastructure vs product changes, defects caught before vs after integration and recovery effort (reverts, re-lands, stale gates).
+- Sample a recent period. Classify a handful of changes by purpose and follow one blocked or reworked change end to end. Distinguish a one-off incident from a recurring pattern.
+- Compare observed practice with the integration playbook at `.agents/skills/delivery/references/integration.md` if present: controlled integration, serialized final gates, a lock held through merge, validation of the landed candidate, evidence reuse when main moves, stale-gate recovery and revert/re-land.
+- Prefer removing a gate, handoff or parallel stream over adding tooling. No telemetry, dashboards or scores; don't propose new tracking to answer this question.

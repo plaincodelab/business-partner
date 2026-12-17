@@ -17,7 +17,7 @@ Keep your assigned role. A Director scopes the request, delegates to a separate 
 Interpret the request as a mode plus optional scope and baseline. An explicit mode (for example, a leading `comprehensive`) wins. Otherwise use focused for a named concern, subsystem or journey and adaptive for a general review. A comparison baseline alone does not change modes.
 
 - **Adaptive (default):** survey the scope, select the dimensions most likely to affect a decision and explain the selection briefly. Do not produce a full checklist.
-- **Comprehensive:** consider all 16 dimensions within the requested scope, even for a single subsystem. Read both guides and report coverage as specified below. Vary depth with risk; do not invent findings or extend the budget.
+- **Comprehensive:** consider all 17 dimensions within the requested scope, even for a single subsystem. Read both guides and report coverage as specified below. Vary depth with risk; do not invent findings or extend the budget.
 - **Focused:** investigate the named concerns in depth. Trace adjacent causes and consequences only where needed. If no focus is identifiable, ask for the target. Do not imply a whole-system verdict.
 
 In any mode, honor scope, authority and time limits. For “since last review”, find the dated report or revision, verify what changed and recheck prior risks. If unavailable, say so and establish a current snapshot, not an invented trend.
@@ -38,6 +38,7 @@ In any mode, honor scope, authority and time limits. For “since last review”
 | Operability | Can operators observe, diagnose, deploy and recover safely? |
 | Infrastructure | Are environments, complexity, cost and vendor dependence justified? |
 | Engineering environment | Where do people and agents waste effort or lose reliable feedback? |
+| Delivery flow | Is coordination, integration and recovery overhead displacing useful product delivery? |
 | Knowledge | Can a newcomer discover current decisions and rationale without stale guidance? |
 | Business alignment | Is this investment still preferable to simpler alternatives? |
 | UI | Does the visual system communicate state, hierarchy and available actions consistently? |
@@ -52,7 +53,7 @@ In any mode, honor scope, authority and time limits. For “since last review”
 
 1. Identify who could be harmed, a critical workflow and what must remain true. Trace a representative path across boundaries, including data, user feedback and failure recovery. Seek recurring patterns beyond the latest diff. Follow dependencies only as far as the risk requires.
 2. Load both guides for comprehensive mode; otherwise load only relevant guides relative to this skill directory:
-   - [System and engineering](references/system.md): architecture, design, data, security, operations, change cost and engineering environment. Use for general or technical reviews.
+   - [System and engineering](references/system.md): architecture, design, data, security, operations, change cost, engineering environment and delivery flow. Use for general or technical reviews.
    - [Frontend and UI/UX](references/ui-ux.md): task completion, interaction, accessibility, visual design and frontend behavior. Use for user-facing paths or a focused UI/UX review. A service without a graphical interface may still have a CLI or operator journey. For UI-only work, follow backend details only where they explain the experience.
 3. For each suspected issue, locate a concrete trigger, the affected obligation or user outcome, and a plausible consequence. Look for counterevidence, existing safeguards and deliberate tradeoffs. Check a second occurrence before calling a pattern systemic. Distinguish demonstrated defects, conditional risks and unknowns. One serious exposure can warrant action without repetition.
 4. Identify the smallest effective response. Compare the cost of doing nothing with implementation, migration, maintenance and friction. Address root causes; don't propose a framework just to conform. Recommend a new rule, skill, hook or gate only when a simpler remedy would not suffice.

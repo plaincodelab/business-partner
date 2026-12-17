@@ -121,7 +121,7 @@ A working implementation is not evidence that the business outcome improved. Fut
 | [Engineer](kit/.agents/agents/engineer.md) | Deliver technical outcomes, run checks, handle recovery or maintain assigned project records. |
 | [Reviewer](kit/.agents/agents/reviewer.md) | Independently challenge a decision, experiment or implementation. |
 
-[AGENTS.md](kit/AGENTS.md) routes each session to its role. The installer includes all four Markdown roles unless you select skill-only. An agent-led integration can map those responsibilities onto existing roles instead. Use only the roles needed. The Director delegates substantive investigation, execution, recording, verification and independent challenge. A question answerable from existing evidence needs no team.
+[AGENTS.md](kit/AGENTS.md) routes each session to its role. The installer includes all four Markdown roles unless you select skill-only. An agent-led integration can map those responsibilities onto existing roles instead. Use only the roles needed. Role installs also include on-demand [delivery playbooks](kit/.agents/skills/delivery/SKILL.md) for integration, merging, revert and re-land, and worktree lifecycle. The Director delegates substantive investigation, execution, recording, verification and independent challenge. A question answerable from existing evidence needs no team.
 
 ## How delegation works
 
@@ -180,12 +180,12 @@ Interactive setup offers this skill by default. To skip the question, use `--eng
 | Mode | What to expect | Example (Pi) |
 | --- | --- | --- |
 | **Adaptive** (default) | Select concerns by risk and explain the scope. | `/skill:engineering-health` |
-| **Comprehensive** | Account for all 16 dimensions, with evidence, gaps and reasons for exclusions. | `/skill:engineering-health comprehensive` |
+| **Comprehensive** | Account for all 17 dimensions, with evidence, gaps and reasons for exclusions. | `/skill:engineering-health comprehensive` |
 | **Focused** | Investigate a named concern, subsystem or user journey in depth. | `/skill:engineering-health focused UI/UX of mobile checkout` |
 
 Use `/engineering-health` in Claude Code or OpenCode, or `$engineering-health` in Codex, with the same arguments. A named focus without a mode still works. Scope and baseline are independent of mode: `comprehensive billing since the last release` covers all dimensions **within billing**. A missing baseline cannot establish a trend.
 
-The [16 dimensions](kit/.agents/skills/engineering-health/SKILL.md#assessment-dimensions) are architecture, design, evolvability, domain modeling, data modeling, security, reliability, performance, testability, operability, infrastructure, engineering environment, knowledge, business alignment, UI and UX. Comprehensive reviews distinguish a finding (including accepted risk), no issue in the sample, insufficient evidence, skipped work and inapplicability. They do not award a score.
+The [17 dimensions](kit/.agents/skills/engineering-health/SKILL.md#assessment-dimensions) are architecture, design, evolvability, domain modeling, data modeling, security, reliability, performance, testability, operability, infrastructure, engineering environment, delivery flow, knowledge, business alignment, UI and UX. Comprehensive reviews distinguish a finding (including accepted risk), no issue in the sample, insufficient evidence, skipped work and inapplicability. They do not award a score.
 
 Use a fresh session with project skills or commands enabled. Host versions and permissions vary. If native invocation is unavailable, ask **“Use `.agents/skills/engineering-health/SKILL.md` to review this project. Report findings only.”** The skill requests explicit invocation; metadata enforcement depends on the host. With the roles installed, the Director delegates the assessment to a separate Reviewer or gives you the assignment to relay, then weighs the returned findings. The command does not switch roles. A standalone assessor can review directly; self-review is not independent.
 

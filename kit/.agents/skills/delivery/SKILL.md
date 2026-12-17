@@ -9,3 +9,4 @@ Load only the reference you need, relative to this skill directory. They apply w
 
 - [Integration and recovery](references/integration.md): parallel work with controlled integration, merge gates, main movement, revert and re-land, worktree lifecycle.
 - [Coordination and recovery](references/coordination.md): ownership and claims, unexpected writes, assignment record, handoff and recovery, unattended runs.
+- [Review and evidence](references/evidence.md): what a verdict covers, rechecks, finding dispositions, evidence provenance, sensitive checks, shared resources.

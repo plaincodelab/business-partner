@@ -1,4 +1,6 @@
+import importlib.util
 import itertools
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -135,6 +137,31 @@ class InstallerTests(unittest.TestCase):
         self.assertFalse(any(self.target.glob('.*/agents/kit-*')))
         self.assertFalse((self.target / 'opencode.jsonc').exists())
         self.assertTrue((self.target / '.agents/skills/engineering-health/SKILL.md').is_file())
+
+    def test_pi_herdr_route(self):
+        text = self.cli(self.target, '--agents', 'pi', '--yes')
+        self.verify_install(self.target, ('pi',))
+        self.assertIn('pi --no-approve', text)
+        self.assertNotIn('--no-approve', self.cli(self.base / 'claude', '--agents', 'claude', '--yes'))
+        refs = self.target / '.agents/skills/delivery/references'
+        coordination = (refs / 'coordination.md').read_text(encoding='utf-8')
+        for phrase in ('## Pi with Herdr', '--no-approve', '--session-id', '--outlive-parent',
+                       '--append-system-prompt .agents/agents/<role>.md', 'hc wait --children any'):
+            self.assertIn(phrase, coordination)
+        director = (self.target / '.agents/agents/director.md').read_text(encoding='utf-8')
+        self.assertNotIn('fixed age or token cutoffs', director)
+        self.assertIn('coordination.md#pi-with-herdr', director)
+        # Herdr templates are user-global; the installer must not write them.
+        self.assertNotIn('herdr-core/templates', SCRIPT.read_text(encoding='utf-8'))
+
+    def test_bundle_matches_fresh_sync(self):
+        spec = importlib.util.spec_from_file_location('sync', ROOT / 'tools/sync.py')
+        sync = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sync)
+        guide = json.dumps(sync.source('INTEGRATE.md'), ensure_ascii=False)
+        payload = json.dumps(sync.bundle(), ensure_ascii=False, indent=4)
+        expected = '# BEGIN KIT\nGUIDE = ' + guide + '\nFILES = ' + payload + '\n# END KIT'
+        self.assertIn(expected, SCRIPT.read_text(encoding='utf-8'), 'Run python3 tools/sync.py')
 
     def test_opt_in_health_and_command_routing(self):
         for host in (*HOSTS, 'core', 'all'):

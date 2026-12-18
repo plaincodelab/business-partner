@@ -30,6 +30,8 @@ GIT_ALTERNATE_OBJECT_DIRECTORIES="$(git rev-parse --path-format=absolute --git-c
 git merge-tree --write-tree --name-only <base> <candidate>
 ```
 
+**Read evidence in parts.** Everything read stays in the session and is reprocessed every turn. Start with the file list and `--stat` (or `gh pr diff --name-only`), then read the hunks you need per file (`git diff <base> <candidate> -- <path>`). Don't load a whole large diff or log; summarize or filter first. For images, capture and read only the views in scope, at the smallest useful size, and cite their paths instead of re-reading them.
+
 If your role can't run what you need, request a fixed evidence job through the assigning agent: exact commands and commit, run by an Engineer who isn't the author, raw output returned unedited.
 
 ## Checks that need more evidence

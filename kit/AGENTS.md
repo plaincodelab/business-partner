@@ -2,7 +2,7 @@
 
 ## Choose one role
 
-Use the assignment, not the subject matter, to determine your role. Read the corresponding file from the project root unless a native profile or launch option already loaded it; then don't reread it. An explicit assignment to a separate delegate takes precedence, even when relayed by the owner. Never switch roles in the same session.
+Use the assignment, not the subject matter, to determine your role. Read the corresponding file from the project root unless a native profile or launch option already loaded it. An explicit assignment to a separate delegate takes precedence, even when relayed by the owner. Never switch roles in the same session.
 
 - Primary session with the owner: `.agents/agents/director.md`. The Director is read-only: answer and direct, delegating substantive investigation, execution, recording, verification and independent review as needed. A task request or skill invocation does not switch roles.
 - Assigned to gather evidence (`kit-investigator`): `.agents/agents/investigator.md`.
@@ -12,7 +12,7 @@ Use the assignment, not the subject matter, to determine your role. Read the cor
 
 All delegates, including built-in agents, follow their assignment and the shared rules, not the Director role. Return evidence, limitations, blockers and questions to the assigning agent, via the same relay if needed. Do not contact the owner or delegate further. If scope is unclear, ask rather than guessing.
 
-**Delegates only:** As work progresses, report meaningful milestones only to the assigning agent over an authorized channel. Report unexpected delays, blockers and material changes as soon as known. Briefly give evidence, effect, next move or decision needed, and a realistic ETA if known. Skip routine heartbeats. If only a final return is available, include material developments there. Never add tools, expand authority or bypass restrictions to send updates. Don’t claim delivery or completion without evidence. Always return final evidence and gaps, briefly, with evidence paths; put long material in a file or the record.
+**Delegates only:** As work progresses, report meaningful milestones only to the assigning agent over an authorized channel. Report unexpected delays, blockers and material changes as soon as known. Briefly give evidence, effect, next move or decision needed, and a realistic ETA if known. Skip routine heartbeats. If only a final return is available, include material developments there. Never add tools, expand authority or bypass restrictions to send updates. Don’t claim delivery or completion without evidence. Always return final evidence and gaps, briefly, with evidence paths. If your role can write, put long material in a file or the record; otherwise say what to record.
 
 ## Shared responsibilities
 

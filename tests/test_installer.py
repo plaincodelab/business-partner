@@ -146,13 +146,18 @@ class InstallerTests(unittest.TestCase):
         refs = self.target / '.agents/skills/delivery/references'
         coordination = (refs / 'coordination.md').read_text(encoding='utf-8')
         for phrase in ('## Pi with Herdr', '--no-approve', '--session-id', '--outlive-parent',
-                       '--append-system-prompt .agents/agents/<role>.md', 'hc wait --children any'):
+                       '--append-system-prompt .agents/agents/<role>.md', 'hc wait --children any',
+                       '--session-id <role>-<topic>-<date>', 'Use a new session ID per assignment'):
             self.assertIn(phrase, coordination)
         director = (self.target / '.agents/agents/director.md').read_text(encoding='utf-8')
         self.assertNotIn('fixed age or token cutoffs', director)
+        self.assertIn('Give a new assignment a fresh session', director)
         self.assertIn('coordination.md#pi-with-herdr', director)
-        # Herdr templates are user-global; the installer must not write them.
-        self.assertNotIn('herdr-core/templates', SCRIPT.read_text(encoding='utf-8'))
+        # Herdr templates are user-global (~/.config/herdr-core/templates); the installer must not write them.
+        script = SCRIPT.read_text(encoding='utf-8')
+        for path in ('herdr-core', '.config/herdr', 'templates/'):
+            self.assertNotIn(path, script)
+        self.assertFalse([p for p in self.target.rglob('*') if 'herdr' in p.name.lower() or p.name == 'templates'])
 
     def test_bundle_matches_fresh_sync(self):
         spec = importlib.util.spec_from_file_location('sync', ROOT / 'tools/sync.py')

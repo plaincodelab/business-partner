@@ -85,18 +85,19 @@ Without a host scheduler, the owner may set up an external one (cron, launchd) t
 
 ## Pi with Herdr
 
-Observed with Pi 1.10.0 and Herdr (`hc`) 0.1.23 unless marked inferred; recheck after upgrades. `hc --skill` documents the commands. Starting delegates this way needs Herdr to be already available and authorized.
+Observed with Pi 1.10.0 and Herdr (`hc`) 0.1.23 unless marked inferred; recheck after upgrades. `hc --skill` documents the commands. Starting delegates this way needs Herdr to be already available and authorized. Run the Director itself inside a Herdr terminal: otherwise `hc wait --children`, parent notes and delegate reports can't reach it.
 
 **Launch** each delegate in its own terminal, with the assignment as the last argument; a message sent to a booting agent can be dropped (check `first_message.sent` in the result):
 
 ```sh
 hc run --bg --name <role>-<topic> --cwd <repo> --label bp-role=<role> -- \
-  pi --no-approve --no-mcp --session-id <name> --model <provider/id:thinking> \
+  pi --no-approve --no-mcp --session-id <role>-<topic>-<date> --model <provider/id:thinking> \
   --append-system-prompt .agents/agents/<role>.md \
   "<assignment> Report with hc send <director-id> when done or stuck."
 ```
 
 - `--no-approve` declines project trust for this process. Without it, the project's `.agents/skills` makes Pi ask "Trust this project?", even with `--no-skills`, and a background delegate sits blocked at turn 0. Per Pi's security docs it skips trust-gated project resources: `.pi` settings, MCP configuration, extensions, skills, prompts, themes and system-prompt files, and project `.agents/skills`. `AGENTS.md` and the role file still load; delegates read playbooks by path.
+- Use a new session ID per assignment; an existing ID resumes that session (Pi opens the current directory's session with that ID).
 - The role file path is relative to `--cwd`. It is already part of the delegate's instructions.
 - A delegate sees its own `$HC_TERMINAL_ID`, not the Director's: name the Director's address in the task.
 - **Read-only roles** (Investigator, Reviewer) add `--tools read,grep,find,ls --no-skills`. They have no shell, so they can't `hc send` or gather Git evidence: drop the report clause and collect with `hc wait <t>`, then `hc read <t> --lines <n>`.
@@ -110,11 +111,11 @@ hc run --bg --name <role>-<topic> --cwd <repo> --label bp-role=<role> -- \
 | --- | --- | --- | --- | --- | --- | --- | --- |
 
 - Inferred, not observed: a Director run in a Herdr shell terminal and restarted there with `pi --continue` keeps its terminal address, so delegates and their reports survive the restart.
-- A restarted Director finds delegates with `hc ls --label bp-role=<role>` and the handoff. Resume a session with `pi --session-id <id>` from the same `--cwd` with the same flags; model, thinking and name persist, and the resumed turn reused the cache. Tell survivors the new address with `hc send`, or, after ruling out an active writer, relaunch them under the new Director.
+- A restarted Director finds delegates with `hc ls --label bp-role=<role>` and the handoff. Resume a session with `pi --session-id <id>` from the same `--cwd` with the same flags; model, thinking and name persist, and the resumed turn reused the cache (observed once). Tell survivors the new address with `hc send`, or, after ruling out an active writer, relaunch them under the new Director.
 - `--append-system-prompt` on resume appends the file's current content as another system entry. If the role file changed, start fresh.
 - `hc run --keep` showed no resume command for Pi, and a clean exit (even after SIGTERM) is final. Don't rely on it to recover a delegate.
 
-**Compaction.** Pi compacts automatically near the context limit; `/compact` is manual. Sent with `hc send`, `/compact` arrives as an ordinary message and doesn't compact. For a new assignment, prefer a fresh session with a short handoff.
+**Compaction.** Pi compacts automatically near the context limit; `/compact` is manual. Sent with `hc send`, `/compact` arrives as an ordinary message and doesn't compact. Under `--no-approve`, project `.pi/settings.json` (including `compaction.reserveTokens`) is ignored; the user-level setting applies. For a new assignment, prefer a fresh session with a short handoff.
 
 **Cleanup.** Once a result is collected and recorded, `hc kill <t>` and `hc rm <t>`, for terminals you launched only.
 

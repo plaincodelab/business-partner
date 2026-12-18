@@ -85,7 +85,7 @@ Without a host scheduler, the owner may set up an external one (cron, launchd) t
 
 ## Pi with Herdr
 
-Observed with Pi 1.10.0 and Herdr (`hc`) 0.1.23 unless marked inferred; recheck after upgrades. `hc --skill` documents the commands. Starting delegates this way needs Herdr to be already available and authorized. Run the Director itself inside a Herdr terminal: otherwise `hc wait --children`, parent notes and delegate reports can't reach it.
+Observed with Pi 1.10.0 and Herdr (`hc`) 0.1.23 unless marked inferred; recheck after upgrades. `hc --skill` documents the commands. Starting delegates this way needs Herdr to be already available and authorized. Run the Director itself inside a Herdr terminal: otherwise `hc wait --children`, parent notes and delegate reports can't reach it (per `hc` help).
 
 **Launch** each delegate in its own terminal, with the assignment as the last argument; a message sent to a booting agent can be dropped (check `first_message.sent` in the result):
 
